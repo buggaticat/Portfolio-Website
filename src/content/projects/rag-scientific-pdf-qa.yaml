@@ -30,6 +30,7 @@ method: >-
   checks the answer against its sources. A CLI harness (python -m cli eval)
   reports latency, cost, embedding drift, index health and answer quality; CI
   runs unit and integration tests on every push.
+figureAlt: ""
 figureCaption: ""
 evaluation:
   - metric: Retrieval precision

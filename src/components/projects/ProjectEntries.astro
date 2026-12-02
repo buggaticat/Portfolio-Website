@@ -126,11 +126,6 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
   .stack {
     color: var(--color-muted);
   }
-  /* Muted text on the dark placeholder background fails 4.5:1. Remove once base.css
-     gives mark.tbd the full text color. */
-  .entries :global(mark.tbd) {
-    color: var(--color-text);
-  }
 
   @media (max-width: 40rem) {
     .entry {

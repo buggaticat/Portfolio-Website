@@ -13,7 +13,8 @@
       "!**/dist",
       "!**/.astro",
       "!**/.vercel",
-      "!**/node_modules"
+      "!**/node_modules",
+      "!**/.claude"
     ]
   },
   "formatter": {
@@ -22,18 +23,25 @@
     "lineWidth": 110
   },
   "javascript": {
-    "formatter": { "quoteStyle": "single" }
+    "formatter": {
+      "quoteStyle": "single"
+    }
   },
   "linter": {
     "enabled": true,
-    "rules": { "recommended": true }
+    "rules": {
+      "preset": "recommended"
+    }
   },
   "overrides": [
     {
       "includes": ["**/*.astro"],
       "linter": {
         "rules": {
-          "correctness": { "noUnusedVariables": "off", "noUnusedImports": "off" }
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
         }
       }
     }
