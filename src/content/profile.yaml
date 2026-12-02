@@ -1,0 +1,87 @@
+name: Sean Yong
+headline: >-
+  Mathematics and Statistics undergraduate at NUS who builds machine learning
+  systems and measures them honestly: multimodal deepfake detection,
+  retrieval-augmented question answering, and the data pipelines underneath.
+intendedUse: >-
+  ML research and research-engineering internships, or research assistant
+  work with a group at NUS. [TBD: timeframe, e.g. from May 2027]
+researchInterests:
+  - Detecting AI-generated images and media
+  - Evaluating retrieval-augmented LLM systems
+  - "[TBD: a third area you want to grow into]"
+education:
+  - school: National University of Singapore
+    degree: BSc Mathematics (primary major), Statistics (second major)
+    years: 2025–2029
+    notes:
+      - CGPA 4.65 / 5.00
+      - NUS ASEAN Undergraduate Scholarship
+coursework:
+  - Linear Algebra I
+  - Calculus
+  - Probability
+  - Stochastic Processes I
+  - Regression Analysis
+certifications:
+  - Deep Learning Specialisation (Coursera)
+skills:
+  - group: Languages
+    items:
+      - Python
+      - SQL
+  - group: Machine learning
+    items:
+      - PyTorch
+      - NumPy
+      - pandas
+      - scikit-learn
+      - Optuna
+  - group: LLM systems
+    items:
+      - RAG
+      - LangGraph
+      - LlamaIndex
+      - Qdrant
+      - Ragas
+      - OpenAI API
+      - Anthropic API
+  - group: Data
+    items:
+      - Spark
+      - Airflow
+      - Snowflake
+      - AWS S3
+  - group: Tooling
+    items:
+      - Git
+      - GitHub Actions
+      - pytest
+      - Streamlit
+      - LaTeX
+languages:
+  - English
+  - Mandarin Chinese
+  - Malay
+  - Cantonese
+limitations: >-
+  First-year undergraduate. Strongest in probability, statistics and Python;
+  still building depth in large-scale training and systems programming.
+  [TBD: rewrite in your own words]
+about: |-
+  I study mathematics and statistics at the National University of Singapore,
+  where I am an ASEAN Undergraduate Scholar. I came to machine learning through
+  the maths: probability and linear algebra first, then the question of how
+  you know a model actually works. [TBD: your own origin story, two or three sentences]
+
+  Most of what I build sits where modelling meets evaluation. My deepfake
+  detector fuses vision, frequency and text features and is judged by AUROC on
+  images from many generators. My retrieval-augmented QA system ships with an
+  evaluation harness that reports retrieval precision and recall, faithfulness
+  and groundedness against a golden query set.
+
+  I write here about papers I am reading, projects I have built, and what I
+  learn from interviews. I speak English, Mandarin, Malay and Cantonese.
+links:
+  github: https://github.com/buggaticat
+  linkedin: https://www.linkedin.com/in/sean-yong-00324b314/

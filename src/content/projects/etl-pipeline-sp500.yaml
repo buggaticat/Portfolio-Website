@@ -1,0 +1,38 @@
+title: ETL Pipeline for S&P 500 Data
+kind: project
+when: "[TBD: month] 2026"
+order: 3
+featured: true
+outcome: ""
+stack:
+  - Python
+  - Airflow
+  - Spark
+  - Snowflake
+  - AWS S3
+summary: >-
+  A daily pipeline that ingests minute-level prices for every S&P 500
+  constituent and turns them into analysis-ready features.
+intendedUse: >-
+  Clean, resumable market data for downstream modelling and analytics.
+data: >-
+  Minute-level OHLCV bars for 503 S&P 500 constituents from the Polygon API.
+method: >-
+  An Airflow DAG extracts with checkpoints, retries and resumable S3 uploads so
+  daily runs and backfills can restart where they stopped. Spark standardises
+  schemas, deduplicates, tags market sessions, detects gaps and computes
+  rolling price and return features. Results load into Snowflake through
+  automated staging and COPY INTO, from Parquet or CSV.
+figureCaption: ""
+evaluation:
+  - metric: Coverage
+    value: 503 tickers, minute bars, daily
+    testSet: "Daily Airflow runs [TBD: over what period]"
+    baseline: ""
+limitations:
+  - "[TBD: e.g. depends on Polygon rate limits; no data-quality alerting yet]"
+next:
+  - Add data-quality checks that fail the run instead of passing gaps downstream.
+links:
+  - kind: repo
+    href: https://github.com/buggaticat/ETL-Pipeline

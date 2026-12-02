@@ -1,0 +1,19 @@
+---
+// The site's signature layout: a model card as a definition list of labelled rows.
+// Children are <CardRow> elements.
+interface Props {
+  /** Accessible name, e.g. "Model card: Deepfake Image Detector". */
+  label: string;
+}
+---
+<dl class="model-card" aria-label={Astro.props.label}>
+  <slot />
+</dl>
+
+<style>
+  .model-card {
+    margin: 0;
+    border-top: var(--rule-width) solid var(--color-rule-strong);
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+</style>

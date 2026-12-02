@@ -1,0 +1,29 @@
+title: Noima
+kind: competition
+when: "[TBD: month] 2026"
+order: 5
+featured: false
+outcome: "OpenAI Build Week [TBD: placement]"
+stack:
+  - JavaScript
+  - MediaPipe
+  - Dynamic time warping
+summary: >-
+  A Swiss sign-language learning prototype that turns multilingual text into
+  animated signs and scores a learner's attempt.
+intendedUse: >-
+  Practising Swiss German Sign Language from text in several languages.
+data: >-
+  Sign motion from the SignSuisse lexicon; learner video captured in the browser.
+method: >-
+  Text is mapped to SignSuisse entries and played as animated sign motion.
+  MediaPipe tracks the learner's hands and pose, and dynamic time warping
+  scores how closely the attempt matches the reference. [TBD: team size and
+  your part]
+figureCaption: ""
+evaluation: []
+limitations: []
+next: []
+links:
+  - kind: repo
+    href: https://github.com/buggaticat/noima

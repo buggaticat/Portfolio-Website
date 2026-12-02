@@ -1,0 +1,31 @@
+---
+title: 'Notes: An Image is Worth 16x16 Words'
+date: 2026-11-20
+summary: >-
+  How the Vision Transformer turns an image into a sequence, and why it needs
+  so much pre-training data to beat CNNs.
+draft: false
+tag:
+  discriminant: paper
+  value:
+    paperTitle: 'An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale'
+    authors: Dosovitskiy et al.
+    year: 2021
+    url: https://arxiv.org/abs/2010.11929
+---
+
+_Placeholder notes. Replace with your own reading notes._
+
+ViT is one of the branches in my deepfake detector, so these are the parts of the paper I needed.
+
+## Images as sequences
+
+An image is cut into <Math tex="N" /> patches of <Math tex="P \times P" /> pixels, each flattened and linearly projected by a matrix <Math tex="E" />. A learnable class token is prepended and position embeddings are added:
+
+<Equation tex="z_0 = \left[x_{\text{class}};\, x_p^1 E;\, x_p^2 E;\, \dots;\, x_p^N E\right] + E_{\text{pos}}" />
+
+The sequence then goes through a standard Transformer encoder, and the class token's final state feeds the classifier.
+
+## The data finding
+
+With little built-in image structure (no convolutions, only the patch grid), ViT underperforms comparable ResNets when pre-trained on ImageNet alone, and overtakes them when pre-trained on much larger datasets such as JFT-300M.

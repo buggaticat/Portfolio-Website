@@ -1,0 +1,40 @@
+---
+// One labelled row of a <ModelCard>: label left, content right; stacks on narrow screens.
+interface Props {
+  label: string;
+}
+---
+<div class="row">
+  <dt>{Astro.props.label}</dt>
+  <dd><slot /></dd>
+</div>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-4);
+  }
+  .row + .row {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+
+  dt {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+title: RAG for Scientific PDF QA
+kind: project
+when: "[TBD: month] 2026"
+order: 2
+featured: true
+outcome: ""
+stack:
+  - Python
+  - LangGraph
+  - LlamaIndex
+  - Qdrant
+  - Ragas
+  - AWS S3
+  - GitHub Actions
+summary: >-
+  A retrieval-augmented question-answering system for scientific PDFs, with an
+  evaluation harness that measures retrieval and answer quality on every change.
+intendedUse: >-
+  Answering questions about dense scientific papers, including their tables and
+  figures, with answers grounded in retrieved passages.
+data: >-
+  Scientific PDFs stored on S3, split with section-aware chunking; tables are
+  extracted separately and figures are embedded through their captions.
+  Evaluated against a hand-built golden query set. [TBD: number of papers and
+  number of golden queries]
+method: >-
+  A six-stage LangGraph workflow: query normalisation, retrieval-oriented
+  rewriting, sub-question decomposition, hybrid Qdrant retrieval with
+  cross-encoder reranking, grounded context assembly, and a critic model that
+  checks the answer against its sources. A CLI harness (python -m cli eval)
+  reports latency, cost, embedding drift, index health and answer quality; CI
+  runs unit and integration tests on every push.
+figureCaption: ""
+evaluation:
+  - metric: Retrieval precision
+    value: "[TBD]"
+    testSet: "Golden query set [TBD: n queries]"
+    baseline: "[TBD: e.g. dense-only retrieval, no reranker]"
+  - metric: Retrieval recall
+    value: "[TBD]"
+    testSet: Golden query set
+    baseline: ""
+  - metric: Faithfulness (Ragas)
+    value: "[TBD]"
+    testSet: Golden query set
+    baseline: ""
+  - metric: Groundedness
+    value: "[TBD]"
+    testSet: Golden query set
+    baseline: ""
+limitations:
+  - "[TBD: where does it fail? e.g. questions that need numbers from figures]"
+next:
+  - Ablate each workflow stage to see which ones earn their latency.
+links:
+  - kind: repo
+    href: https://github.com/buggaticat/RAG-Chatbot

@@ -1,0 +1,39 @@
+---
+title: What 0.86 AUROC does and doesn't tell you
+date: 2026-12-02
+summary: >-
+  AUROC is the headline number for my deepfake detector. Here is what it
+  measures, and three things it says nothing about.
+draft: false
+tag:
+  discriminant: project
+project: deepfake-image-detector
+---
+
+_Draft written from the project notes. Rewrite in your own voice before launch._
+
+My deepfake detector scores 0.86 AUROC on its test set. That number is easy to quote and easy to misread, so this post pins down what it means.
+
+## The definition
+
+Give the detector one random fake image and one random real image. AUROC is the probability that the fake one gets the higher score:
+
+<Equation tex="\mathrm{AUROC} = \Pr\big(s(X^{+}) > s(X^{-})\big)" />
+
+where <Math tex="s(\cdot)" /> is the model's score, <Math tex="X^{+}" /> is a fake image and <Math tex="X^{-}" /> a real one. On a finite test set this is estimated by counting correctly ordered pairs (the Mann–Whitney statistic):
+
+<Equation tex="\widehat{\mathrm{AUROC}} = \frac{1}{n_{+} n_{-}} \sum_{i=1}^{n_{+}} \sum_{j=1}^{n_{-}} \mathbf{1}\left[s_i^{+} > s_j^{-}\right]" />
+
+So 0.86 means that in 86% of fake–real pairs, the fake image scored higher.
+
+## What it doesn't tell you
+
+1. **Where to set the threshold.** AUROC averages over every threshold. A deployed detector uses one, and the false-positive rate at that threshold is what users feel.
+2. **Whether the probabilities are calibrated.** Any monotone transform of the scores leaves AUROC unchanged, so a model can rank perfectly and still say "90% fake" when it should say "60%".
+3. **How it does on generators it has never seen.** If the test set uses the same generators as training, 0.86 measures in-distribution ranking. Generalisation to new generators needs its own split.
+
+```python
+from sklearn.metrics import roc_auc_score
+
+auroc = roc_auc_score(y_true, scores)  # y_true: 1 = fake, 0 = real
+```
