@@ -1,0 +1,48 @@
+---
+import CardRow from '../components/CardRow.astro';
+import Education from '../components/home/Education.astro';
+import LabelledGroups from '../components/home/LabelledGroups.astro';
+import ModelCard from '../components/ModelCard.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import Text from '../components/Text.astro';
+import Base from '../layouts/Base.astro';
+import { getProfile } from '../lib/content';
+
+const profile = await getProfile();
+---
+<Base title="About" description={profile.headline}>
+  <h1>About</h1>
+  <div class="bio"><Paragraphs value={profile.about} /></div>
+
+  <ModelCard label={`Background: ${profile.name}`}>
+    <CardRow label="Research interests">
+      <ul>{profile.researchInterests.map((interest) => <li><Text value={interest} /></li>)}</ul>
+    </CardRow>
+    <CardRow label="Education"><Education entries={profile.education} /></CardRow>
+    <CardRow label="Coursework"><p><Text value={profile.coursework.join(', ')} /></p></CardRow>
+    <CardRow label="Skills">
+      <LabelledGroups groups={profile.skills.map(({ group, items }) => ({ label: group, items }))} />
+    </CardRow>
+    <CardRow label="Spoken languages"><p><Text value={profile.languages.join(', ')} /></p></CardRow>
+    <CardRow label="Certifications"><p><Text value={profile.certifications.join(', ')} /></p></CardRow>
+  </ModelCard>
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--step-4);
+    margin-block-end: var(--space-5);
+  }
+
+  .bio {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+    margin-block-end: var(--space-7);
+  }
+
+  ul {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+  }
+</style>
