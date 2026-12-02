@@ -1,0 +1,22 @@
+---
+// Display maths in post bodies: <Equation tex="…" />. Wide formulas scroll sideways
+// inside their own box instead of widening the page on phones.
+import { renderTex } from '../../lib/tex';
+
+interface Props {
+  tex?: string;
+}
+---
+<div class="equation" set:html={renderTex(Astro.props.tex, true)} />
+
+<style>
+  .equation {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-block: var(--space-5);
+  }
+  .equation :global(.katex-display) {
+    margin: 0;
+    padding-block: var(--space-1);
+  }
+</style>
