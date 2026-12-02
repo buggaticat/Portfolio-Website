@@ -1,0 +1,274 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import CardRow from '../../components/CardRow.astro';
+import ModelCard from '../../components/ModelCard.astro';
+import Paragraphs from '../../components/Paragraphs.astro';
+import EvalTable from '../../components/projects/EvalTable.astro';
+import ProjectFigure from '../../components/projects/ProjectFigure.astro';
+import Text from '../../components/Text.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, getProjects, type Project } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const [projects, posts] = await Promise.all([getProjects(), getPosts()]);
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project, related: posts.filter((post) => post.project === project.slug) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project, related } = Astro.props;
+
+const linkLabels: Record<Project['links'][number]['kind'], string> = {
+  repo: 'Code',
+  demo: 'Demo',
+  writeup: 'Write-up',
+};
+/** "https://github.com/a/b/" → "github.com/a/b", so readers see where a link goes. */
+const shortUrl = (href: string) => {
+  const url = new URL(href);
+  return `${url.host}${url.pathname}`.replace(/\/$/, '');
+};
+---
+<Base title={project.title} description={project.summary}>
+  <article>
+    <header>
+      <h1><Text value={project.title} /></h1>
+      <div class="summary">
+        <Paragraphs value={project.summary} />
+      </div>
+      <dl class="meta">
+        <div>
+          <dt>When</dt>
+          <dd><Text value={project.when} /></dd>
+        </div>
+        {
+          project.outcome && (
+            <div>
+              <dt>Outcome</dt>
+              <dd>
+                <Text value={project.outcome} />
+              </dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Stack</dt>
+          <dd><Text value={project.stack.join(', ')} /></dd>
+        </div>
+      </dl>
+    </header>
+
+    <ModelCard label={`Model card: ${project.title}`}>
+      <CardRow label="Intended use">
+        <Paragraphs value={project.intendedUse} />
+      </CardRow>
+      <CardRow label="Data">
+        <Paragraphs value={project.data} />
+      </CardRow>
+      <CardRow label="Method">
+        <Paragraphs value={project.method} />
+        {
+          project.figure && (
+            <ProjectFigure
+              path={project.figure}
+              caption={project.figureCaption}
+              alt={project.figureCaption || `Figure for ${project.title}`}
+            />
+          )
+        }
+      </CardRow>
+      {
+        project.evaluation.length > 0 && (
+          <CardRow label="Evaluation">
+            <EvalTable rows={project.evaluation} caption={`Evaluation of ${project.title}`} />
+          </CardRow>
+        )
+      }
+      {
+        project.limitations.length > 0 && (
+          <CardRow label="Limitations and failure cases">
+            <ul class="items">
+              {project.limitations.map((item) => (
+                <li>
+                  <Paragraphs value={item} />
+                </li>
+              ))}
+            </ul>
+          </CardRow>
+        )
+      }
+      {
+        project.next.length > 0 && (
+          <CardRow label="What I'd try next">
+            <ul class="items">
+              {project.next.map((item) => (
+                <li>
+                  <Paragraphs value={item} />
+                </li>
+              ))}
+            </ul>
+          </CardRow>
+        )
+      }
+      {
+        project.links.length > 0 && (
+          <CardRow label="Links">
+            <ul class="links">
+              {project.links.map((link) => (
+                <li>
+                  <a href={link.href}>{linkLabels[link.kind]}</a>
+                  <span class="url">{shortUrl(link.href)}</span>
+                </li>
+              ))}
+            </ul>
+          </CardRow>
+        )
+      }
+    </ModelCard>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related">
+          <h2 id="related">Related writing</h2>
+          <ul>
+            {related.map((post) => (
+              <li>
+                <a href={`/blog/${post.slug}/`}>
+                  <Text value={post.title} />
+                </a>
+                <time datetime={post.date}>{post.date}</time>
+                <div class="post-summary">
+                  <Paragraphs value={post.summary} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  header {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-7);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  .summary {
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+    font-size: var(--step-1);
+    line-height: var(--leading-body);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    font-size: var(--step--1);
+  }
+  .meta div {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .meta dt {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .meta dd {
+    margin: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .items {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+  .links li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+  .url {
+    font-size: var(--step--1);
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .related {
+    margin-top: var(--space-8);
+  }
+  .related h2 {
+    margin-bottom: var(--space-4);
+  }
+  .related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--rule-width) solid var(--color-rule-strong);
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+  .related li {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-4);
+  }
+  .related li + li {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+  .related li > * {
+    grid-column: 2;
+    max-width: var(--measure);
+  }
+  .related li > time {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--color-muted);
+  }
+  .post-summary {
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+  /* Muted text on the dark placeholder background fails 4.5:1. Remove once base.css
+     gives mark.tbd the full text color. */
+  article :global(mark.tbd) {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 40rem) {
+    .related li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .related li > *,
+    .related li > time {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .related time {
+      font-size: var(--step--1);
+    }
+  }
+</style>
