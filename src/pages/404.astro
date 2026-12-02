@@ -1,0 +1,39 @@
+---
+// The 404 reads like the rest of the site: a tiny model card for the failed lookup.
+import CardRow from '../components/CardRow.astro';
+import ModelCard from '../components/ModelCard.astro';
+import Base from '../layouts/Base.astro';
+
+const routes = [
+  { href: '/', label: 'Home' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/blog/', label: 'Blog' },
+] as const;
+---
+<Base title="Page not found" description="No page exists at this address.">
+  <h1>KeyError: page not found</h1>
+  <ModelCard label="Error details">
+    <CardRow label="Cause">
+      <p>No page lives at this address. The link may have a typo, or the page has moved.</p>
+    </CardRow>
+    <CardRow label="Try instead">
+      <ul>
+        {routes.map((r) => <li><a href={r.href}>{r.label}</a></li>)}
+      </ul>
+    </CardRow>
+  </ModelCard>
+</Base>
+
+<style>
+  h1 {
+    margin-block-end: var(--space-6);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+</style>
