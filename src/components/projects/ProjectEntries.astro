@@ -1,0 +1,148 @@
+---
+// A typeset list of projects. Entries share the model card's grid: the date sits in
+// the label column, like the publications list of an academic CV.
+import type { Project } from '../../lib/content';
+import Paragraphs from '../Paragraphs.astro';
+import Text from '../Text.astro';
+
+interface Props {
+  projects: Project[];
+  /** One level below the heading of the section that holds the list. */
+  headingLevel: 2 | 3;
+}
+const { projects, headingLevel } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+<ul class="entries">
+  {
+    projects.map((project) => {
+      const headline = project.evaluation[0];
+      return (
+        <li class="entry">
+          <Heading class="title">
+            <a href={`/projects/${project.slug}/`}>
+              <Text value={project.title} />
+            </a>
+          </Heading>
+          <p class="when">
+            <Text value={project.when} />
+          </p>
+          {project.outcome && (
+            <p class="outcome">
+              <Text value={project.outcome} />
+            </p>
+          )}
+          <div class="summary">
+            <Paragraphs value={project.summary} />
+          </div>
+          {headline && (
+            <p class="metric">
+              <Text value={headline.metric} />{' '}
+              <span class="value">
+                <Text value={headline.value} />
+              </span>{' '}
+              <span class="test-set">
+                on <Text value={headline.testSet} />
+              </span>
+            </p>
+          )}
+          <p class="stack">
+            <Text value={project.stack.join(', ')} />
+          </p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: var(--rule-width) solid var(--color-rule-strong);
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5);
+  }
+  .entry + .entry {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+
+  /* Title comes first in the source so headings lead for screen readers;
+     the date is pulled into the label column beside it. */
+  .entry > * {
+    grid-column: 2;
+    max-width: var(--measure);
+  }
+  .entry > .when {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .title {
+    font-size: var(--step-1);
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a:hover {
+    text-decoration: underline;
+  }
+
+  .when,
+  .outcome {
+    color: var(--color-muted);
+  }
+  .when {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .outcome {
+    font-style: italic;
+  }
+
+  .summary {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .metric,
+  .stack {
+    font-size: var(--step--1);
+  }
+  .metric {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .value {
+    font-weight: var(--weight-bold);
+  }
+  .test-set,
+  .stack {
+    color: var(--color-muted);
+  }
+  /* Muted text on the dark placeholder background fails 4.5:1. Remove once base.css
+     gives mark.tbd the full text color. */
+  .entries :global(mark.tbd) {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 40rem) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .entry > *,
+    .entry > .when {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .when {
+      font-size: var(--step--1);
+    }
+  }
+</style>
