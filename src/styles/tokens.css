@@ -57,7 +57,8 @@
   color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
+/* screen only: printed pages always use the light palette */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-bg: #14161a;
     --color-text: #e4e6ea;
