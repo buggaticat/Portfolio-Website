@@ -7,15 +7,19 @@ const requiredText = (label: string, multiline = false) =>
   fields.text({ label, multiline, validation: { length: { min: 1 } } });
 
 // Keystatic's MDX serializer escapes `_`, `*`, `\` in plain text, which corrupts
-// `$…$` LaTeX. Math therefore lives in component props, which are stored verbatim.
+// `$…$` LaTeX. Math therefore lives in component props, which are stored verbatim
+// (verified by scripts/keystatic-roundtrip.mjs; see notes/keystatic-mdx-roundtrip.md).
+// ContentView shows the LaTeX source in the editor instead of a bare chip.
 const mathComponents = {
   Math: inline({
     label: 'Math (inline)',
     schema: { tex: requiredText('LaTeX, e.g. \\hat{y}_i') },
+    ContentView: ({ value }) => value.tex || 'empty formula',
   }),
   Equation: block({
     label: 'Equation (display)',
     schema: { tex: requiredText('LaTeX', true) },
+    ContentView: ({ value }) => value.tex || 'empty formula',
   }),
 };
 
