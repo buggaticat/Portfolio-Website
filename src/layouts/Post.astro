@@ -34,8 +34,9 @@ const { tag } = post;
               <CardRow label="Paper">
                 <p><a href={tag.value.url}><cite><Text value={tag.value.paperTitle} /></cite></a></p>
               </CardRow>
-              <CardRow label="Authors"><p><Text value={tag.value.authors} /></p></CardRow>
-              <CardRow label="Year"><p class="num">{tag.value.year}</p></CardRow>
+              <CardRow label="Authors">
+                <p><Text value={tag.value.authors} /> ({tag.value.year})</p>
+              </CardRow>
             </>
           )}
           {project && (
@@ -176,12 +177,23 @@ const { tag } = post;
     color: var(--shiki-dark);
   }
 
+  .prose :global(sup) {
+    line-height: 0;
+  }
   .prose :global(.footnotes) {
     margin-top: var(--space-7);
     padding-top: var(--space-4);
     border-top: var(--rule-width) solid var(--color-rule);
     font-size: var(--step--1);
     color: var(--color-muted);
+  }
+  /* The generated "Footnotes" heading is meant to be visible here, small, like a paper's Notes. */
+  .prose :global(.footnotes h2) {
+    font-size: var(--step-0);
+    color: var(--color-text);
+  }
+  .prose :global(.footnotes ol) {
+    margin-block: var(--space-2) 0;
   }
 
   /* A formula KaTeX could not parse: shown as source, highlighted like a [TBD] placeholder. */
