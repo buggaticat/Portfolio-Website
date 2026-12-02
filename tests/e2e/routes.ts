@@ -16,7 +16,9 @@ export const notFoundPath = '/definitely-not-a-page/';
 export const htmlRoutes: HtmlRoute[] = [
   { path: '/', status: 200, current: '/' },
   { path: '/projects/', status: 200, current: '/projects/' },
-  ...projectSlugs.map((slug): HtmlRoute => ({ path: `/projects/${slug}/`, status: 200, current: '/projects/' })),
+  ...projectSlugs.map(
+    (slug): HtmlRoute => ({ path: `/projects/${slug}/`, status: 200, current: '/projects/' }),
+  ),
   { path: '/blog/', status: 200, current: '/blog/' },
   ...postSlugs.map((slug): HtmlRoute => ({ path: `/blog/${slug}/`, status: 200, current: '/blog/' })),
   { path: '/about/', status: 200, current: '/about/' },
