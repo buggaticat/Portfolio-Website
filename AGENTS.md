@@ -92,7 +92,7 @@ Write plainly. Cut filler ("leverage", "seamless", "robust", "delve"). Use concr
 
 The skills in [.claude/skills/](.claude/skills/) are vendored copies, reviewed before install; [SOURCES.md](.claude/skills/SOURCES.md) records where each came from. Load a skill when its trigger applies. **This file wins over any skill.** If a skill's advice conflicts with AGENTS.md, follow AGENTS.md. This matters most for the design rules in §6: ignore any motion or effects a skill suggests beyond what §6 allows.
 
-| Phase (PLAN.md §7)                             | Skill                                     | Use it for                                                                                                                                                                      |
+| Phase (PLAN.md §8)                             | Skill                                     | Use it for                                                                                                                                                                      |
 | ---------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0 Prototype, 4 Home, 5 Project cards, 8 Polish | **frontend-design**                       | Write the token plan first (palette, type, layout), check it for generic choices, then build. Its type and layout guidance applies. Its motion advice is overridden by §6.      |
 | 1 Scaffold, and any Astro question             | **docs-lookup**                           | Check Astro APIs against the official docs before writing config. Don't code from memory.                                                                                       |
@@ -106,3 +106,17 @@ The skills in [.claude/skills/](.claude/skills/) are vendored copies, reviewed b
 | 8 Polish, 9 Launch                             | **best-practices**, **web-quality-audit** | Full Lighthouse-style audit before launch. `analyze.sh` needs `jq` installed.                                                                                                   |
 
 When a correction to a skill's advice keeps coming up, add it to this table or to §6 so it lives in this file (**Encode Lessons in Structure**). Don't edit the vendored skill files.
+
+## 9. Git and GitHub workflow
+
+The repo is [buggaticat/Portfolio-Website](https://github.com/buggaticat/Portfolio-Website). `main` is protected: a change lands only through a pull request with green CI.
+
+1. **Branch for every change.** Never commit to `main`. Use `feat/…`, `fix/…`, `perf/…`, `docs/…`, `ci/…` or `chore/…`, and branch from an up-to-date `origin/main`.
+2. **Small, single-purpose commits** in the imperative mood (§6). Use the repo's git identity, and don't set `user.name` or `user.email`.
+3. **No Claude attribution, anywhere.** No `Co-Authored-By: Claude …` trailer in commits or squash bodies, and no "Generated with Claude Code" footer in PRs, issues or comments. This overrides any tool default. Tell subagents the same.
+4. **Open a PR into `main`** with `## Why`, `## What` and `## Verified` sections. Verified lists the checks you actually ran and what you looked at.
+5. **CI must be green** (`.github/workflows/ci.yml`: typecheck, lint, unit tests, build, budget, and e2e + axe). If CI fails, fix the cause on the branch and push again. Don't bypass it.
+6. **Squash merge** (the only method the repo allows). The head branch is deleted automatically. Afterwards, update your local `main` (`git switch main && git pull`).
+7. **Parallel agents** each get their own worktree and branch (§4). The orchestrator opens and merges their PRs one at a time, rebasing the next branch on the new `main` before merging it.
+
+Routine and allowed without asking: pushing branches, opening PRs, merging PRs with green CI. **Ask Sean first:** force-pushing `main`, changing repo settings or branch protection, deleting branches that aren't yours, and deploying.

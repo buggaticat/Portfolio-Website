@@ -1,6 +1,6 @@
 # PLAN.md: Portfolio Website
 
-> Status: **direction decided (§9).** Waiting on content answers in [INTAKE.md](INTAKE.md). Nothing is built yet.
+> Status (2026-12-03): **phases 1–7 built and merged on `main`**; phase 8 partly done (404, budgets met); phase 9 (deploy) not started. Code lives at [buggaticat/Portfolio-Website](https://github.com/buggaticat/Portfolio-Website); every change lands by PR (AGENTS.md §9). Content still has `[TBD]` placeholders: run `pnpm placeholders`.
 
 ## 1. Goal
 
@@ -43,7 +43,7 @@ Contact           GitHub · LinkedIn
 
 ### Typography and layout (the main design lever)
 
-- **At most two typefaces.** One is a text face that works well for long reading and maths. The other is a monospace for numbers, tables, and labels. Phase 0 compares 2 pairings with real content (candidates: IBM Plex Sans + Plex Mono, Source Serif 4 + JetBrains Mono). Per **frontend-design**, a warm-cream background with a serif display is the generic AI default, so avoid it.
+- **One typeface: Source Serif 4** (static 400, 400 italic, 600, 700; 83 KB). It reads like a paper and sits well next to KaTeX. Tables use its tabular figures; code uses the system monospace, so nothing extra downloads. The variable optical-size font was tried first and dropped: 252 KB broke the font budget. Phase 0 prototyping was skipped at Sean's request (2026-12-02); swapping the face is a one-line token change. Per **frontend-design**, avoid the warm-cream + serif-display default: the page is white or near-black.
 - Body text 17–18px, line-height about 1.6, `max-width: 65ch`. Tables can break out to a wider measure.
 - The type scale lives in tokens. Mostly neutral greys plus **one** accent color, with light and dark versions.
 - Hierarchy comes from size, weight, whitespace, and rules (lines), not from cards or shadows.
@@ -77,7 +77,7 @@ Requirement: Sean writes and publishes posts from the website itself, with no co
 - **Security:** only GitHub accounts with write access to the repo can save. Every other page stays static.
 - **Also editable in Keystatic:** projects and the profile (the home-page model card), so updating a metric doesn't need code either.
 
-**Unverified, so tested first (phase 2):** whether Keystatic's editor keeps LaTeX intact when it saves a post (inline `$…$` and display `$$…$$`), and whether the current Astro version renders it correctly. One report says a newer Astro Markdown engine renders display maths as a code block. If either check fails, fall back to a custom math component in the editor, and decide that before any content work.
+**Maths: verified 2026-12-02.** Keystatic's serializer escapes `_` and `` in plain text, so `$…$` LaTeX would break. Maths therefore uses two editor components, **Math** (inline) and **Equation** (display), whose LaTeX lives in a `tex` prop. KaTeX renders it at build time, with its CSS only on posts that contain maths. `scripts/keystatic-roundtrip.mjs` drives the editor, saves, and checks that every `tex` prop is byte-identical. It passed, including inserting new maths through the editor. Details: [notes/keystatic-mdx-roundtrip.md](notes/keystatic-mdx-roundtrip.md).
 
 ## 5. Data model (Foundational Thinking, Model the Domain)
 
@@ -131,18 +131,18 @@ Build-time invariants (the build fails, with a test proving each one):
 
 ## 8. Phases (Sequence Verifiable Units)
 
-| #   | Phase                                                                                                                        | Done when                                                                                                                                                |
-| --- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | **Prototype**: home card, one project card, and one maths blog post as throwaway HTML, in 2 font pairings, with real content | Screenshots side by side, and a font pairing chosen                                                                                                      |
-| 1   | **Scaffold**: Astro, TS strict, Biome, Vitest, Playwright, CI                                                                | `pnpm check` green and an empty page served locally                                                                                                      |
-| 2   | **Keystatic + maths spike** (riskiest part first)                                                                            | A post written **in the Keystatic editor** with inline and display maths, code, and an image renders correctly in the built page (Playwright screenshot) |
-| 3   | **Content model + seed content** from INTAKE.md                                                                              | Invariant tests pass, and a `paper` post missing its citation fails the build                                                                            |
-| 4   | **Home model card**                                                                                                          | Correct at 375px and 1440px, light and dark. axe clean. No JS.                                                                                           |
-| 5   | **Project list + project cards**                                                                                             | All 3 projects + 2 competitions render. Eval tables align.                                                                                               |
-| 6   | **Blog**: index, tag pages, post page, RSS                                                                                   | Tag pages need no JS. The feed validates.                                                                                                                |
-| 7   | **About + /resume** print view                                                                                               | Print preview fits on 1 page                                                                                                                             |
-| 8   | **Polish**: SEO (`Person` structured data, OG image per page), 404, focus states                                             | Budgets in §7 met, with numbers recorded                                                                                                                 |
-| 9   | **Deploy to Vercel**, production GitHub login for Keystatic, a 1-page "how to post" guide for Sean                           | **Pause for Sean's go-ahead before the first deploy.** Live URL checked on a real phone, and a test post published from the live editor                  |
+| #   | Phase                                                                                                                        | Done when                                                                                                                                                | Status |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 0   | **Prototype**: home card, one project card, and one maths blog post as throwaway HTML, in 2 font pairings, with real content | Screenshots side by side, and a font pairing chosen                                                                                                      | Skipped (Sean: build directly) |
+| 1   | **Scaffold**: Astro, TS strict, Biome, Vitest, Playwright, CI                                                                | `pnpm check` green and an empty page served locally                                                                                                      | Done |
+| 2   | **Keystatic + maths spike** (riskiest part first)                                                                            | A post written **in the Keystatic editor** with inline and display maths, code, and an image renders correctly in the built page (Playwright screenshot) | Done |
+| 3   | **Content model + seed content** from INTAKE.md                                                                              | Invariant tests pass, and a `paper` post missing its citation fails the build                                                                            | Done; [TBD]s remain |
+| 4   | **Home model card**                                                                                                          | Correct at 375px and 1440px, light and dark. axe clean. No JS.                                                                                           | Done |
+| 5   | **Project list + project cards**                                                                                             | All 3 projects + 2 competitions render. Eval tables align.                                                                                               | Done |
+| 6   | **Blog**: index, tag pages, post page, RSS                                                                                   | Tag pages need no JS. The feed validates.                                                                                                                | Done |
+| 7   | **About + /resume** print view                                                                                               | Print preview fits on 1 page                                                                                                                             | Done |
+| 8   | **Polish**: SEO (`Person` structured data, OG image per page), 404, focus states                                             | Budgets in §7 met, with numbers recorded                                                                                                                 | Partly: 404, focus, budgets done; SEO/OG not yet |
+| 9   | **Deploy to Vercel**, production GitHub login for Keystatic, a 1-page "how to post" guide for Sean                           | **Pause for Sean's go-ahead before the first deploy.** Live URL checked on a real phone, and a test post published from the live editor                  | Not started |
 
 ## 9. Decisions (made 2026-12-02)
 
