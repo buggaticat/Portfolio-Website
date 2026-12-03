@@ -20,6 +20,7 @@ method: >-
   MediaPipe tracks the learner's hands and pose, and dynamic time warping
   scores how closely the attempt matches the reference. [TBD: team size and
   your part]
+figureAlt: ""
 figureCaption: ""
 evaluation: []
 limitations: []

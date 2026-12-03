@@ -29,6 +29,7 @@ method: >-
   domain, and CLIP embeddings of the prompt. Training uses mixed precision and
   early stopping on validation AUROC, with augmentations chosen for this
   domain: simulated JPEG compression, spectral dropout, MixUp and ColorJitter.
+figureAlt: ""
 figureCaption: ""
 evaluation:
   - metric: AUROC

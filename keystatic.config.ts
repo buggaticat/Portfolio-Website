@@ -106,6 +106,7 @@ export default config({
           directory: 'src/assets/projects',
           publicPath: '../../assets/projects/',
         }),
+        figureAlt: fields.text({ label: 'Figure alt text (what the figure shows, for screen readers)' }),
         figureCaption: fields.text({ label: 'Figure caption' }),
         evaluation: fields.array(
           fields.object({

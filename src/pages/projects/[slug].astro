@@ -74,7 +74,7 @@ const shortUrl = (href: string) => {
             <ProjectFigure
               path={project.figure}
               caption={project.figureCaption}
-              alt={project.figureCaption || `Figure for ${project.title}`}
+              alt={project.figureAlt || project.figureCaption || `Figure for ${project.title}`}
             />
           )
         }
@@ -251,11 +251,6 @@ const shortUrl = (href: string) => {
     gap: var(--space-3);
     font-size: var(--step--1);
     color: var(--color-muted);
-  }
-  /* Muted text on the dark placeholder background fails 4.5:1. Remove once base.css
-     gives mark.tbd the full text color. */
-  article :global(mark.tbd) {
-    color: var(--color-text);
   }
 
   @media (max-width: 40rem) {

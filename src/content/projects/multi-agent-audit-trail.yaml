@@ -20,6 +20,7 @@ method: >-
   Instrumented agent workflows write audit logs; a Next.js dashboard shows them
   live, and a LangGraph chatbot answers questions about a run. [TBD: team size
   and your part]
+figureAlt: ""
 figureCaption: ""
 evaluation: []
 limitations: []

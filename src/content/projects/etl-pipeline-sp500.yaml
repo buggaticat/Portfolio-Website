@@ -23,6 +23,7 @@ method: >-
   schemas, deduplicates, tags market sessions, detects gaps and computes
   rolling price and return features. Results load into Snowflake through
   automated staging and COPY INTO, from Parquet or CSV.
+figureAlt: ""
 figureCaption: ""
 evaluation:
   - metric: Coverage
