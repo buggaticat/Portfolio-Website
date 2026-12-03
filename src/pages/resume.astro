@@ -1,0 +1,203 @@
+---
+import LabelledGroups from '../components/home/LabelledGroups.astro';
+import Text from '../components/Text.astro';
+import Base from '../layouts/Base.astro';
+import { getProfile, getProjects } from '../lib/content';
+
+const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+const featured = projects.filter((p) => p.kind === 'project' && p.featured);
+const competitions = projects.filter((p) => p.kind === 'competition');
+
+/** The URL as it should read on paper: "https://www.linkedin.com/in/x/" → "linkedin.com/in/x". */
+const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+<Base title="Resume" description={`Resume of ${profile.name}: education, projects, competitions and skills.`}>
+  <header>
+    <h1>{profile.name}</h1>
+    <ul class="links">
+      <li><a href={profile.links.github}>{printable(profile.links.github)}</a></li>
+      <li><a href={profile.links.linkedin}>{printable(profile.links.linkedin)}</a></li>
+    </ul>
+  </header>
+
+  <section>
+    <h2>Education</h2>
+    <div class="entries">
+      {profile.education.map(({ school, degree, years, notes }) => (
+        <div>
+          <div class="title-line">
+            <h3><Text value={school} /></h3>
+            <span class="num"><Text value={years} /></span>
+          </div>
+          <p><Text value={degree} /></p>
+          {notes.length > 0 && <p class="num"><Text value={notes.join('; ')} /></p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="entries">
+      {featured.map(({ slug, title, summary, evaluation: [headline] }) => (
+        <div>
+          <h3><a href={`/projects/${slug}/`}><Text value={title} /></a></h3>
+          <p><Text value={summary} /></p>
+          {headline && (
+            <p>
+              <span class="num"><Text value={`${headline.metric}: ${headline.value}`} /></span>{' '}
+              <span class="muted">(<Text value={headline.testSet} />)</span>
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {
+    competitions.length > 0 && (
+      <section>
+        <h2>Competitions</h2>
+        <div class="entries">
+          {competitions.map(({ slug, title, outcome, summary }) => (
+            <div>
+              <div class="title-line">
+                <h3><a href={`/projects/${slug}/`}><Text value={title} /></a></h3>
+                {outcome && <span><Text value={outcome} /></span>}
+              </div>
+              <p><Text value={summary} /></p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section>
+    <h2>Skills</h2>
+    <LabelledGroups groups={profile.skills.map(({ group, items }) => ({ label: group, items }))} />
+  </section>
+
+  <section>
+    <h2>Spoken languages</h2>
+    <p><Text value={profile.languages.join(', ')} /></p>
+  </section>
+</Base>
+
+<style>
+  header {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-end: var(--space-5);
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Same label-left grid as a model card row, with real headings for the document outline. */
+  section {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-4);
+  }
+  section + section {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+  section:last-child {
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+
+  h2 {
+    font-size: var(--step-0);
+    font-weight: var(--weight-regular);
+    font-style: italic;
+    color: var(--color-muted);
+    line-height: var(--leading-body);
+  }
+
+  h3 {
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+  }
+
+  .entries {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .title-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 var(--space-4);
+  }
+
+  .muted {
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 40rem) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<!-- Global so it can reach Base.astro's header, footer and main; it only applies when printing. -->
+<style is:global>
+  @media print {
+    /* Physical page box; design tokens cannot be used inside @page. */
+    @page {
+      size: A4;
+      margin: 14mm 16mm;
+    }
+
+    .site-header,
+    .site-footer {
+      /* biome-ignore lint/complexity/noImportantStyles: must beat Base.astro's scoped `display` rules */
+      display: none !important;
+    }
+
+    /* Every size token is in rem, so scaling the root sets the whole page at about 10pt. */
+    html {
+      font-size: 75%;
+    }
+
+    /* Outranks Base.astro's scoped padding and width so the page uses the full paper width. */
+    #main {
+      max-width: none;
+      padding: 0;
+    }
+
+    /* Paper is white even when the OS is in dark mode. Outranks tokens.css's dark-palette
+       selector; system colors because tokens.css has no print palette. */
+    html:root:not([data-theme="light"]) {
+      color-scheme: light;
+      --color-bg: Canvas;
+      --color-text: CanvasText;
+      --color-muted: GrayText;
+      --color-rule: GrayText;
+      --color-rule-strong: CanvasText;
+      --color-accent: CanvasText;
+      --color-accent-hover: CanvasText;
+      --color-placeholder-bg: Mark;
+    }
+
+    a {
+      text-decoration: none;
+    }
+  }
+</style>

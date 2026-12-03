@@ -1,0 +1,121 @@
+---
+// Headline result per featured project: each project's first evaluation row.
+// Wide screens get a four-column table; narrow screens stack each project so the test set
+// stays visible next to its number instead of scrolling off to the right.
+import type { Project } from '../../lib/content';
+import Text from '../Text.astro';
+
+interface Props {
+  projects: Project[];
+}
+
+// getProjects() already rejects featured projects with no evaluation rows; flatMap only narrows the type.
+const rows = Astro.props.projects.flatMap(({ slug, title, evaluation: [first] }) =>
+  first ? [{ slug, title, ...first }] : [],
+);
+---
+<!-- Explicit roles: the stacked layout changes `display`, which drops table semantics in some browsers. -->
+<table role="table">
+  <caption class="visually-hidden">Headline result for each featured project</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col">Project</th>
+      <th role="columnheader" scope="col">Metric</th>
+      <th role="columnheader" scope="col">Result</th>
+      <th role="columnheader" scope="col">Test set</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {rows.map((row) => (
+      <tr role="row">
+        <th role="rowheader" scope="row"><a href={`/projects/${row.slug}/`}><Text value={row.title} /></a></th>
+        <td role="cell" data-label="Metric"><Text value={row.metric} /></td>
+        <td role="cell" data-label="Result"><Text value={row.value} /></td>
+        <td role="cell" data-label="Test set"><Text value={row.testSet} /></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    vertical-align: top;
+  }
+  th:first-child {
+    width: var(--label-col);
+    padding-inline-start: 0;
+  }
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  thead th {
+    padding-block-start: 0;
+    font-weight: var(--weight-regular);
+    font-style: italic;
+    color: var(--color-muted);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+
+  tbody th {
+    font-weight: var(--weight-regular);
+  }
+  tbody tr + tr {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+  tbody tr:last-child > * {
+    padding-block-end: 0;
+  }
+
+  /* Stacked: project name, then "Metric AUROC  Result 0.86", then the test set. */
+  @media (max-width: 48rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-4);
+      padding-block: var(--space-3);
+    }
+    tbody tr:first-child {
+      padding-block-start: 0;
+    }
+    tbody tr:last-child {
+      padding-block-end: 0;
+    }
+
+    th,
+    td,
+    tbody tr:last-child > * {
+      display: block;
+      padding: 0;
+    }
+    th:first-child,
+    td:last-child {
+      flex-basis: 100%;
+      width: auto;
+    }
+
+    td::before {
+      /* Visual label only; assistive tech already announces the column header. */
+      content: attr(data-label) " " / "";
+      font-style: italic;
+      color: var(--color-muted);
+    }
+  }
+</style>
