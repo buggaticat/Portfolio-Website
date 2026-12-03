@@ -1,0 +1,61 @@
+name: CI
+
+# PRs get one run each; main gets one run per merge. A bare `push` trigger ran every
+# PR twice (branch push + pull_request).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Two jobs so a budget failure never hides the end-to-end results, and the reverse.
+jobs:
+  verify:
+    name: Typecheck, lint, unit tests, build, budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # package.json has no "packageManager" field, so the major version is pinned here.
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      # GitHub sets CI=true for every step, which keeps pnpm from waiting on a prompt.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec astro check
+      - run: pnpm exec biome check .
+      - run: pnpm exec vitest run
+      - run: pnpm exec astro build
+      - run: pnpm budget
+
+  e2e:
+    name: End-to-end and accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # playwright.config.ts starts `astro dev` itself (the Vercel adapter has no preview server).
+      - run: pnpm exec playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
