@@ -1,0 +1,29 @@
+title: Multi-Agent Audit Trail
+kind: competition
+when: "[TBD: month] 2026"
+order: 4
+featured: false
+outcome: "Launchpad Challenge [TBD: placement]"
+stack:
+  - Python
+  - LangGraph
+  - Next.js
+summary: >-
+  An observability proof of concept that captures and traces LLM and agent
+  activity across OpenAI and Anthropic workflows.
+intendedUse: >-
+  Debugging multi-agent LLM systems by recording what each agent saw, called
+  and returned.
+data: >-
+  Live traces of LLM and agent calls, stored as database-backed audit logs.
+method: >-
+  Instrumented agent workflows write audit logs; a Next.js dashboard shows them
+  live, and a LangGraph chatbot answers questions about a run. [TBD: team size
+  and your part]
+figureCaption: ""
+evaluation: []
+limitations: []
+next: []
+links:
+  - kind: repo
+    href: https://github.com/buggaticat/Multi-Agent-Audit-Trail

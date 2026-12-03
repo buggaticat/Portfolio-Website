@@ -1,0 +1,145 @@
+---
+import '../styles/base.css';
+import { getProfile } from '../lib/content';
+
+interface Props {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const profile = await getProfile();
+const fullTitle = title ? `${title} | ${profile.name}` : profile.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: '/projects/', label: 'Projects' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/about/', label: 'About' },
+  { href: '/resume/', label: 'Resume' },
+] as const;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+const buildDate = new Date().toISOString().slice(0, 10);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name}: blog`} href="/rss.xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip visually-hidden" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="site-name" href="/" aria-current={path === '/' ? 'page' : undefined}>{profile.name}</a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <ul>
+        <li><a href={profile.links.github}>GitHub</a></li>
+        <li><a href={profile.links.linkedin}>LinkedIn</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <p>Built <time datetime={buildDate}>{buildDate}</time></p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip:focus {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-bg);
+    z-index: 1;
+  }
+
+  .site-header,
+  main,
+  .site-footer {
+    max-width: var(--measure-wide);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5) var(--space-4);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+
+  .site-name {
+    font-size: var(--step-1);
+    font-weight: var(--weight-medium);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  nav ul,
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--color-text);
+  }
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.3em;
+  }
+
+  main {
+    padding-block: var(--space-7);
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-5) var(--space-7);
+    border-top: var(--rule-width) solid var(--color-rule);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>

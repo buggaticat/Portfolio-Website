@@ -1,0 +1,13 @@
+---
+// Stub so the foundation builds and every content type is read once.
+// Replaced by the home-page feature branch.
+import Base from '../layouts/Base.astro';
+import { getPosts, getProfile, getProjects } from '../lib/content';
+
+const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
+---
+<Base description={profile.headline}>
+  <h1>{profile.name}</h1>
+  <p>{projects.length} projects, {posts.length} posts</p>
+  <ul>{posts.map((p) => <li>{p.title} ({p.tag.discriminant}, {p.date})</li>)}</ul>
+</Base>

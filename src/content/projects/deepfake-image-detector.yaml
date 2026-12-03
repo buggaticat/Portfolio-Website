@@ -1,0 +1,50 @@
+title: Deepfake Image Detector
+kind: project
+when: "[TBD: month] 2026"
+order: 1
+featured: true
+outcome: ""
+stack:
+  - Python
+  - PyTorch
+  - ViT
+  - EfficientNet
+  - CLIP
+  - BLIP
+  - Streamlit
+summary: >-
+  A multimodal classifier that estimates whether an image was produced by a GAN
+  or diffusion model, combining spatial, frequency and text features.
+intendedUse: >-
+  Research baseline for detecting AI-generated images across generator
+  families. Not a forensic tool: a score is a probability estimate, not proof.
+data: >-
+  10,000 images from the Hugging Face OpenFake dataset, spanning multiple GAN
+  and diffusion generators. Missing prompts were recovered by conditional BLIP
+  captioning so every image has a text field. [TBD: train / validation / test
+  split sizes, and whether any generators were held out of training]
+method: >-
+  Four branches are fused before the classifier: ViT and EfficientNet image
+  features, an FFT branch that looks for generator artifacts in the frequency
+  domain, and CLIP embeddings of the prompt. Training uses mixed precision and
+  early stopping on validation AUROC, with augmentations chosen for this
+  domain: simulated JPEG compression, spectral dropout, MixUp and ColorJitter.
+figureCaption: ""
+evaluation:
+  - metric: AUROC
+    value: "0.86"
+    testSet: "Test split, 10,000-image OpenFake subset, GAN + diffusion [TBD: confirm]"
+    baseline: "[TBD: e.g. ViT-only branch]"
+limitations:
+  - >-
+    [TBD: Not yet measured on generators that were absent from training, which
+    is the harder and more realistic setting.]
+  - >-
+    Robustness to real-world post-processing (resizing, repeated social-media
+    compression) is only approximated by the JPEG augmentation. [TBD: confirm]
+next:
+  - Report per-generator AUROC and a held-out-generator split.
+  - Check calibration so the Streamlit app's probabilities mean what they say.
+links:
+  - kind: repo
+    href: https://github.com/buggaticat/Deepfake-Image-Detection-

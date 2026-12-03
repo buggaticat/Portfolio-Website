@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+
+.screenshots/
+b.html
+e.html
+page.html
+.claude/worktrees/

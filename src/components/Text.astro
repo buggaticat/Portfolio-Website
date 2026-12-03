@@ -1,0 +1,10 @@
+---
+// Inline text with [TBD: …] placeholders highlighted.
+import { splitPlaceholders } from '../lib/placeholders';
+
+interface Props {
+  value: string;
+}
+const parts = splitPlaceholders(Astro.props.value);
+---
+{parts.map((part) => (part.kind === 'tbd' ? <mark class="tbd">{part.value}</mark> : part.value))}

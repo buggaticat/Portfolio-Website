@@ -1,0 +1,12 @@
+---
+// Multiline text field → <p> per blank-line-separated paragraph, placeholders highlighted.
+import { paragraphs } from '../lib/placeholders';
+import Text from './Text.astro';
+
+interface Props {
+  value: string;
+  class?: string;
+}
+const { value, class: className } = Astro.props;
+---
+{paragraphs(value).map((p) => <p class={className}><Text value={p} /></p>)}
