@@ -5,12 +5,16 @@ import { getProfile } from '../lib/content';
 interface Props {
   /** Page title; the site name is appended. Omit on the home page. */
   title?: string;
-  description: string;
+  /** Meta description; defaults to the site pitch. */
+  description?: string;
 }
 
-const { title, description } = Astro.props;
 const profile = await getProfile();
-const fullTitle = title ? `${title} | ${profile.name}` : profile.name;
+const {
+  title,
+  description = `${profile.name}: ML research by an NUS Maths & Stats undergraduate. Projects are written up as model cards, and every metric names its test set.`,
+} = Astro.props;
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ML research · NUS Maths & Stats`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 
