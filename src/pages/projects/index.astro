@@ -1,0 +1,45 @@
+---
+import ProjectEntries from '../../components/projects/ProjectEntries.astro';
+import Base from '../../layouts/Base.astro';
+import { getProfile, getProjects } from '../../lib/content';
+
+const [profile, all] = await Promise.all([getProfile(), getProjects()]);
+const projects = all.filter((p) => p.kind === 'project');
+const competitions = all.filter((p) => p.kind === 'competition');
+---
+<Base
+  title="Projects"
+  description={`Projects and competition entries by ${profile.name}, each written up as a model card: intended use, data, method, evaluation and limitations.`}
+>
+  <h1>Projects</h1>
+  <p class="lede">
+    Each one is written up as a model card: what it is for, what it was tested on, how it did and where it
+    fails.
+  </p>
+  <ProjectEntries projects={projects} headingLevel={2} />
+  {
+    competitions.length > 0 && (
+      <section aria-labelledby="competitions">
+        <h2 id="competitions">Competitions</h2>
+        <ProjectEntries projects={competitions} headingLevel={3} />
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--step-4);
+  }
+  .lede {
+    margin-block: var(--space-3) var(--space-7);
+    max-width: var(--measure);
+    color: var(--color-muted);
+  }
+  section {
+    margin-top: var(--space-8);
+  }
+  section h2 {
+    margin-bottom: var(--space-5);
+  }
+</style>

@@ -1,0 +1,152 @@
+---
+// Evaluation results ruled like a booktabs table in a paper: top rule, mid rule,
+// bottom rule, no verticals. The Baseline column appears only if some row has one.
+// Below 40rem a 4-column table is too cramped, so each row reflows: metric and result
+// on one line, then test set and baseline with visible labels.
+import type { Project } from '../../lib/content';
+import Text from '../Text.astro';
+
+interface Props {
+  rows: Project['evaluation'];
+  /** Accessible name, e.g. "Evaluation of Deepfake Image Detector". */
+  caption: string;
+}
+const { rows, caption } = Astro.props;
+const hasBaseline = rows.some((row) => row.baseline);
+const label = { testSet: 'Test set', baseline: 'Baseline' };
+---
+<table>
+  <caption class="visually-hidden">{caption}</caption>
+  <thead>
+    <tr>
+      <th scope="col">Metric</th>
+      <th scope="col" class="result">Result</th>
+      <th scope="col">{label.testSet}</th>
+      {hasBaseline && <th scope="col">{label.baseline}</th>}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <Text value={row.metric} />
+          </th>
+          <td class="result">
+            <Text value={row.value} />
+          </td>
+          <td>
+            <span class="cell-label">{label.testSet}</span>
+            <span>
+              <Text value={row.testSet} />
+            </span>
+          </td>
+          {hasBaseline &&
+            (row.baseline ? (
+              <td>
+                <span class="cell-label">{label.baseline}</span>
+                <span>
+                  <Text value={row.baseline} />
+                </span>
+              </td>
+            ) : (
+              <td class="empty">
+                <span aria-hidden="true">–</span>
+                <span class="visually-hidden">none</span>
+              </td>
+            ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    line-height: var(--leading-tight);
+    border-top: var(--rule-width) solid var(--color-rule-strong);
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  th:first-child {
+    padding-inline-start: 0;
+  }
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  thead th {
+    font-weight: var(--weight-medium);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+  tbody th {
+    font-weight: var(--weight-regular);
+  }
+
+  .result {
+    text-align: right;
+  }
+  td.result {
+    font-weight: var(--weight-bold);
+  }
+
+  .cell-label {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-1) var(--space-3);
+      padding-block: var(--space-2);
+    }
+    tbody tr + tr {
+      border-top: var(--rule-width) solid var(--color-rule);
+    }
+    thead tr {
+      border-bottom: var(--rule-width) solid var(--color-rule);
+    }
+
+    th,
+    td,
+    th:first-child,
+    th:last-child,
+    td:last-child {
+      padding: 0;
+    }
+    thead th {
+      border-bottom: 0;
+    }
+
+    td:not(.result) {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: var(--space-3);
+    }
+    .cell-label {
+      display: block;
+      flex: none;
+      inline-size: var(--space-8);
+      font-style: italic;
+      color: var(--color-muted);
+    }
+
+    /* Test set and Baseline carry their own labels here, and an empty baseline says
+       nothing. Last, so it beats `td:not(.result)` above at equal specificity. */
+    thead th:nth-child(n + 3),
+    td.empty {
+      display: none;
+    }
+  }
+</style>
