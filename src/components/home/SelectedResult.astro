@@ -1,0 +1,61 @@
+---
+// The strongest measured result on the site, set large so it is the first number a reader
+// meets, with the test set that gives it meaning. The full table is on the project page.
+import type { SelectedResult } from '../../lib/selected-result';
+import Text from '../Text.astro';
+
+interface Props {
+  result: SelectedResult;
+}
+
+const { slug, title, testSet, rows } = Astro.props.result;
+---
+<p><a href={`/projects/${slug}/`}><Text value={title} /></a></p>
+<dl>
+  {rows.map(({ metric, value }) => (
+    <div>
+      <dt><Text value={metric} /></dt>
+      <dd><Text value={value} /></dd>
+    </div>
+  ))}
+</dl>
+<p class="test-set"><span>Test set</span> <Text value={testSet} /></p>
+
+<style>
+  dl {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, max-content);
+    gap: var(--space-4) var(--space-7);
+    margin: 0;
+  }
+
+  dt,
+  .test-set span {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+
+  dt {
+    font-size: var(--step--1);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step-3);
+    line-height: var(--leading-tight);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .test-set {
+    font-size: var(--step--1);
+  }
+
+  /* Two by two on a phone, where four numbers in a row would crowd each other. */
+  @media (max-width: 40rem) {
+    dl {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+    }
+  }
+</style>

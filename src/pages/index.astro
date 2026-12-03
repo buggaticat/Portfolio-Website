@@ -1,16 +1,17 @@
 ---
 import CardRow from '../components/CardRow.astro';
 import Education from '../components/home/Education.astro';
-import EvalTable from '../components/home/EvalTable.astro';
 import Facts from '../components/home/Facts.astro';
+import SelectedResult from '../components/home/SelectedResult.astro';
 import ModelCard from '../components/ModelCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import Text from '../components/Text.astro';
 import Base from '../layouts/Base.astro';
 import { getPosts, getProfile, getProjects } from '../lib/content';
+import { selectResult } from '../lib/selected-result';
 
 const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
-const featured = projects.filter((p) => p.featured);
+const result = selectResult(projects);
 const recent = posts.slice(0, 3);
 ---
 <Base description={profile.headline}>
@@ -23,7 +24,13 @@ const recent = posts.slice(0, 3);
   {/* Card layout, plain labels: "Model details" and "Training data" read as a gimmick for a person. */}
   <ModelCard label={`Profile: ${profile.name}`}>
     <CardRow label="Looking for"><Paragraphs value={profile.lookingFor} /></CardRow>
-    <CardRow label="Evaluation"><EvalTable projects={featured} /></CardRow>
+    {
+      result && (
+        <CardRow label="Selected result">
+          <SelectedResult result={result} />
+        </CardRow>
+      )
+    }
     <CardRow label="Education"><Education entries={profile.education} /></CardRow>
     <CardRow label="Research interests">
       <ul>{profile.researchInterests.map((interest) => <li><Text value={interest} /></li>)}</ul>
