@@ -182,21 +182,10 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
       padding: 0;
     }
 
-    /* Paper is white even when the OS is in dark mode. Outranks tokens.css's dark-palette
-       selector; system colors because tokens.css has no print palette. */
-    html:root:not([data-theme="light"]) {
-      color-scheme: light;
-      --color-bg: Canvas;
-      --color-text: CanvasText;
-      --color-muted: GrayText;
-      --color-rule: GrayText;
-      --color-rule-strong: CanvasText;
-      --color-accent: CanvasText;
-      --color-accent-hover: CanvasText;
-      --color-placeholder-bg: Mark;
-    }
-
+    /* The dark palette is screen-only (tokens.css), so print always uses the light one.
+       Links print as body text: the URLs are already spelled out. */
     a {
+      color: inherit;
       text-decoration: none;
     }
   }
