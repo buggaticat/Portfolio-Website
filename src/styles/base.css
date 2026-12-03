@@ -76,6 +76,35 @@ time,
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* One table style site-wide, ruled like a booktabs table in a paper: frame rules above
+   and below, a thin rule under the header row, no verticals and no row stripes. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  line-height: var(--leading-tight);
+  border-block: var(--rule-width) solid var(--color-rule-strong);
+}
+th,
+td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: baseline;
+}
+:is(th, td):first-child {
+  padding-inline-start: 0;
+}
+:is(th, td):last-child {
+  padding-inline-end: 0;
+}
+thead th {
+  font-weight: var(--weight-medium);
+  border-bottom: var(--rule-width) solid var(--color-rule);
+}
+tbody th {
+  font-weight: var(--weight-regular);
+}
+
 code,
 pre,
 kbd {
