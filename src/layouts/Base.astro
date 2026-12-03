@@ -15,9 +15,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 
 const nav = [
+  { href: '/about/', label: 'About' },
   { href: '/projects/', label: 'Projects' },
   { href: '/blog/', label: 'Blog' },
-  { href: '/about/', label: 'About' },
   { href: '/resume/', label: 'Resume' },
 ] as const;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
