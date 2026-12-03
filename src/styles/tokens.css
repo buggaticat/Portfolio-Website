@@ -4,7 +4,7 @@
 
 :root {
   /* Type */
-  --font-text: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-text: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-code: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
 
   /* Scale: ratio 1.2 from an 18px body */
@@ -19,8 +19,8 @@
   --leading-tight: 1.2;
   --leading-body: 1.6;
   --weight-regular: 400;
-  --weight-medium: 560;
-  --weight-bold: 680;
+  --weight-medium: 600; /* static faces loaded: 400, 400 italic, 600, 700 */
+  --weight-bold: 700;
 
   /* Space: 4px base */
   --space-1: 0.25rem;
