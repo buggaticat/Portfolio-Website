@@ -1,7 +1,10 @@
 name: CI
 
+# PRs get one run each; main gets one run per merge. A bare `push` trigger ran every
+# PR twice (branch push + pull_request).
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
