@@ -1,5 +1,9 @@
-@import "@fontsource-variable/source-serif-4/opsz.css";
-@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+/* Static faces, latin subset ~20 KB each. The variable opsz font was 122-130 KB per
+   style and broke the 100 KB font budget (PLAN.md §7). */
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/400-italic.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
 @import "./tokens.css";
 
 *,
@@ -20,7 +24,6 @@ body {
   font-family: var(--font-text);
   font-size: var(--step-0);
   line-height: var(--leading-body);
-  font-optical-sizing: auto;
   font-variant-numeric: oldstyle-nums proportional-nums;
   text-rendering: optimizeLegibility;
 }
