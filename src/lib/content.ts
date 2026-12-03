@@ -36,7 +36,8 @@ let checked: Promise<{ projects: Project[]; posts: Post[] }> | undefined;
 
 function loadChecked() {
   // astro dev keeps this module alive across Keystatic saves, so re-read every time there.
-  if (import.meta.env.DEV) checked = undefined;
+  // `env` is undefined when plain Node imports this module (Playwright's route list).
+  if (import.meta.env?.DEV) checked = undefined;
   checked ??= (async () => {
     const [projectEntries, postEntries] = await Promise.all([
       reader.collections.projects.all(),
