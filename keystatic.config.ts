@@ -35,7 +35,7 @@ export default config({
 
   singletons: {
     profile: singleton({
-      label: 'Profile (home model card)',
+      label: 'Profile (home page)',
       path: 'src/content/profile',
       format: { data: 'yaml' },
       schema: {
@@ -45,7 +45,7 @@ export default config({
         location: requiredText('Based in, e.g. Singapore'),
         graduation: requiredText('Graduating, e.g. 2029'),
         availability: requiredText('Available for, e.g. internships from May 2027'),
-        intendedUse: requiredText('Intended use: what roles you want', true),
+        lookingFor: requiredText('Looking for: the roles you want', true),
         researchInterests: fields.array(requiredText('Interest'), {
           label: 'Research interests',
           itemLabel: (p) => p.value,
