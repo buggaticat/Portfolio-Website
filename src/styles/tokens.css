@@ -47,7 +47,8 @@
   --color-text: #1d1f24;
   --color-muted: #5d626d;
   --color-rule: #dcdee3;
-  --color-rule-strong: #1d1f24;
+  /* Frame rules (top and bottom of a model card, table or list) carry the accent. */
+  --color-rule-strong: var(--color-accent);
   --color-surface: #f4f5f7; /* code blocks, table stripes */
   --color-accent: #1f47b8;
   --color-accent-hover: #16348a;
@@ -64,7 +65,6 @@
     --color-text: #e4e6ea;
     --color-muted: #9da3ae;
     --color-rule: #30343c;
-    --color-rule-strong: #e4e6ea;
     --color-surface: #1d2026;
     --color-accent: #8fadff;
     --color-accent-hover: #b6caff;
@@ -78,7 +78,6 @@
   --color-text: #e4e6ea;
   --color-muted: #9da3ae;
   --color-rule: #30343c;
-  --color-rule-strong: #e4e6ea;
   --color-surface: #1d2026;
   --color-accent: #8fadff;
   --color-accent-hover: #b6caff;

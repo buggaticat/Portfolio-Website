@@ -38,7 +38,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
           {headline && (
             <p class="metric">
               <Text value={headline.metric} />{' '}
-              <span class="value">
+              <span class="metric-value">
                 <Text value={headline.value} />
               </span>{' '}
               <span class="test-set">
@@ -118,9 +118,6 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
   }
   .metric {
     font-variant-numeric: lining-nums tabular-nums;
-  }
-  .value {
-    font-weight: var(--weight-bold);
   }
   .test-set,
   .stack {

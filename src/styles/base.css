@@ -105,6 +105,14 @@ tbody th {
   font-weight: var(--weight-regular);
 }
 
+/* A reported result, the 0.86 in "AUROC 0.86 on the test split": the number readers scan
+   for, so it carries the accent. Not underlined, so it doesn't read as a link. */
+.metric-value {
+  color: var(--color-accent);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 code,
 pre,
 kbd {

@@ -32,7 +32,7 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
           <th scope="row">
             <Text value={row.metric} />
           </th>
-          <td class="result">
+          <td class="result metric-value">
             <Text value={row.value} />
           </td>
           <td>
@@ -65,10 +65,6 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
   .result {
     text-align: right;
   }
-  td.result {
-    font-weight: var(--weight-bold);
-  }
-
   .cell-label {
     display: none;
   }
