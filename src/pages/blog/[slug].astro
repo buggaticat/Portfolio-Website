@@ -1,0 +1,28 @@
+---
+import { getEntry, render } from 'astro:content';
+// `?url` emits KaTeX's stylesheet (and its fonts) as a separate file instead of bundling it
+// into this route's CSS, so only posts that contain maths link to it.
+import katexCss from 'katex/dist/katex.min.css?url';
+import Equation from '../../components/blog/Equation.astro';
+import InlineMath from '../../components/blog/Math.astro';
+import PostLayout from '../../layouts/Post.astro';
+import { hasMath } from '../../lib/blog';
+import { getPosts, getProjects } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post, project: projects.find((p) => p.slug === post.project) },
+  }));
+}
+
+const { post, project } = Astro.props;
+const entry = await getEntry('posts', post.slug);
+if (!entry) throw new Error(`post "${post.slug}" has no MDX body in the Astro posts collection`);
+const { Content } = await render(entry);
+---
+<PostLayout post={post} project={project}>
+  {hasMath(entry.body ?? '') && <link slot="head" rel="stylesheet" href={katexCss} />}
+  <Content components={{ Math: InlineMath, Equation }} />
+</PostLayout>

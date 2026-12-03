@@ -1,0 +1,206 @@
+---
+// A blog post typeset like a short paper: header, then a model-card block for what the post
+// is about (the cited paper, the related project), then the body at a reading measure.
+import CardRow from '../components/CardRow.astro';
+import ModelCard from '../components/ModelCard.astro';
+import Text from '../components/Text.astro';
+import { formatDate, TAGS } from '../lib/blog';
+import type { Post, Project } from '../lib/content';
+import Base from './Base.astro';
+
+interface Props {
+  post: Post;
+  project: Pick<Project, 'slug' | 'title'> | undefined;
+}
+
+const { post, project } = Astro.props;
+const { tag } = post;
+---
+<Base title={post.title} description={post.summary}>
+  <slot name="head" slot="head" />
+  <article class="post">
+    <header>
+      <p class="type">{TAGS[tag.discriminant].label}</p>
+      <h1><Text value={post.title} /></h1>
+      <p class="standfirst"><Text value={post.summary} /></p>
+      <p class="date"><time datetime={post.date}>{formatDate(post.date)}</time></p>
+    </header>
+
+    {(tag.discriminant === 'paper' || project) && (
+      <div class="about">
+        <ModelCard label="What this post is about">
+          {tag.discriminant === 'paper' && (
+            <>
+              <CardRow label="Paper">
+                <p><a href={tag.value.url}><cite><Text value={tag.value.paperTitle} /></cite></a></p>
+              </CardRow>
+              <CardRow label="Authors">
+                <p><Text value={tag.value.authors} /> ({tag.value.year})</p>
+              </CardRow>
+            </>
+          )}
+          {project && (
+            <CardRow label="Project">
+              <p><a href={`/projects/${project.slug}/`}><Text value={project.title} /></a></p>
+            </CardRow>
+          )}
+        </ModelCard>
+      </div>
+    )}
+
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post {
+    max-width: var(--measure);
+  }
+
+  header {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .type,
+  .date {
+    color: var(--color-muted);
+  }
+  .type {
+    font-style: italic;
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  .standfirst {
+    font-size: var(--step-1);
+    line-height: var(--leading-body);
+  }
+
+  .about {
+    margin-top: var(--space-6);
+  }
+  cite {
+    font-style: normal;
+  }
+
+  /* Body: MDX output carries no scoped class, so everything below the .prose root is :global. */
+  .prose {
+    margin-top: var(--space-7);
+  }
+  .prose > :global(*) {
+    margin-block: 0;
+  }
+  .prose > :global(* + *) {
+    margin-top: var(--space-4);
+  }
+  .prose > :global(h2) {
+    margin-top: var(--space-7);
+  }
+  .prose > :global(h3) {
+    margin-top: var(--space-6);
+  }
+  .prose > :global(:is(h2, h3) + *) {
+    margin-top: var(--space-3);
+  }
+
+  .prose :global(:is(ul, ol)) {
+    padding-left: var(--space-5);
+  }
+  .prose :global(li + li),
+  .prose :global(li > :is(ul, ol)) {
+    margin-top: var(--space-2);
+  }
+  .prose :global(li::marker) {
+    color: var(--color-muted);
+  }
+
+  .prose :global(blockquote) {
+    margin-inline: 0;
+    padding-left: var(--space-4);
+    border-left: var(--rule-width) solid var(--color-rule-strong);
+    color: var(--color-muted);
+  }
+  .prose :global(blockquote > * + *) {
+    margin-top: var(--space-3);
+  }
+
+  .prose :global(img) {
+    display: block;
+  }
+  .prose :global(figure) {
+    margin-inline: 0;
+  }
+  .prose :global(figcaption) {
+    margin-top: var(--space-2);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .prose :global(:is(th, td)) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+    text-align: left;
+  }
+  .prose :global(th) {
+    font-weight: var(--weight-medium);
+    border-bottom-color: var(--color-rule-strong);
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 0 var(--space-1);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+  }
+
+  /* Shiki dual themes (astro.config.mjs, defaultColor: false): tokens carry both colors as
+     variables; pick one per scheme. The block background stays the site's surface token. */
+  .prose :global(.astro-code),
+  .prose :global(.astro-code span) {
+    color: var(--shiki-light);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .prose :global(.astro-code),
+    :global(:root:not([data-theme='light'])) .prose :global(.astro-code span) {
+      color: var(--shiki-dark);
+    }
+  }
+  :global(:root[data-theme='dark']) .prose :global(.astro-code),
+  :global(:root[data-theme='dark']) .prose :global(.astro-code span) {
+    color: var(--shiki-dark);
+  }
+
+  .prose :global(sup) {
+    line-height: 0;
+  }
+  .prose :global(.footnotes) {
+    margin-top: var(--space-7);
+    padding-top: var(--space-4);
+    border-top: var(--rule-width) solid var(--color-rule);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+  /* The generated "Footnotes" heading is meant to be visible here, small, like a paper's Notes. */
+  .prose :global(.footnotes h2) {
+    font-size: var(--step-0);
+    color: var(--color-text);
+  }
+  .prose :global(.footnotes ol) {
+    margin-block: var(--space-2) 0;
+  }
+
+  /* A formula KaTeX could not parse: shown as source, highlighted like a [TBD] placeholder. */
+  .prose :global(.katex-error) {
+    padding: 0 var(--space-1);
+    background: var(--color-placeholder-bg);
+    border-radius: var(--radius);
+    font-family: var(--font-code);
+  }
+</style>

@@ -1,0 +1,9 @@
+---
+// Inline maths in post bodies: <Math tex="\hat{y}_i" />. Rendered to HTML at build time.
+import { renderTex } from '../../lib/tex';
+
+interface Props {
+  tex?: string;
+}
+---
+<Fragment set:html={renderTex(Astro.props.tex, false)} />

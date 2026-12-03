@@ -1,0 +1,60 @@
+---
+import PostList from '../../components/blog/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { BLOG_DESCRIPTION, filterTags, TAGS } from '../../lib/blog';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+const filters = filterTags(posts);
+---
+<Base title="Blog" description={BLOG_DESCRIPTION}>
+  <header>
+    <h1>Blog</h1>
+    <p>{BLOG_DESCRIPTION}</p>
+  </header>
+
+  {filters.length > 0 && (
+    <nav aria-label="Post types">
+      <ul>
+        {filters.map(({ tag, count }) => (
+          <li>
+            <a href={`/blog/tag/${tag}/`}>{TAGS[tag].heading}</a> <span class="count num">{count}</span>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <PostList posts={posts} />
+</Base>
+
+<style>
+  header {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  header p {
+    color: var(--color-muted);
+    max-width: var(--measure);
+  }
+
+  nav {
+    margin-bottom: var(--space-5);
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .count {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+</style>

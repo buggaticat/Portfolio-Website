@@ -1,0 +1,37 @@
+---
+import PostList from '../../../components/blog/PostList.astro';
+import Base from '../../../layouts/Base.astro';
+import { TAGS, tagCounts } from '../../../lib/blog';
+import { getPosts } from '../../../lib/content';
+
+// Every tag with at least one post gets a page, even before /blog links to it (3+ posts),
+// so a tag URL never 404s once something is published under it.
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(({ tag }) => ({
+    params: { tag },
+    props: { tag, posts: posts.filter((p) => p.tag.discriminant === tag) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const { heading } = TAGS[tag];
+---
+<Base title={heading} description={`${heading} from the blog.`}>
+  <header>
+    <p><a href="/blog/">All posts</a></p>
+    <h1>{heading}</h1>
+  </header>
+  <PostList posts={posts} showType={false} />
+</Base>
+
+<style>
+  header {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+</style>
