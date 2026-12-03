@@ -1,6 +1,7 @@
 /* Design tokens: the only place raw sizes and colors live (AGENTS.md §6).
    Look: a well-set research paper. One serif family, tabular figures in tables,
-   hierarchy from size, weight, space and rules. One accent: link ink blue. */
+   hierarchy from size, weight, space and rules. One accent, which marks links, metric
+   values and frame rules: ink blue on white paper, brass on deep navy in dark mode. */
 
 :root {
   /* Type */
@@ -49,7 +50,7 @@
   --color-rule: #dcdee3;
   /* Frame rules (top and bottom of a model card, table or list) carry the accent. */
   --color-rule-strong: var(--color-accent);
-  --color-surface: #f4f5f7; /* code blocks, table stripes */
+  --color-surface: #f4f5f7; /* code blocks */
   --color-accent: #1f47b8;
   --color-accent-hover: #16348a;
   --color-placeholder-bg: #fff4c2; /* [TBD] text Sean still has to fill in */
@@ -58,31 +59,32 @@
   color-scheme: light dark;
 }
 
-/* screen only: printed pages always use the light palette */
+/* Dark: deep navy. Screen only, so printed pages always use the light palette.
+   Both dark blocks must stay identical; src/styles/tokens.test.ts checks it. */
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #14161a;
-    --color-text: #e4e6ea;
-    --color-muted: #9da3ae;
-    --color-rule: #30343c;
-    --color-surface: #1d2026;
-    --color-accent: #8fadff;
-    --color-accent-hover: #b6caff;
-    --color-placeholder-bg: #4a3f12;
-    --color-focus: #8fadff;
+    --color-bg: #16274a;
+    --color-text: #e9eef7;
+    --color-muted: #a9b6cf;
+    --color-rule: #30446d;
+    --color-surface: #1e325a;
+    --color-accent: #f2c879;
+    --color-accent-hover: #ffe0a8;
+    --color-placeholder-bg: #5c4a14;
+    --color-focus: #f2c879;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #14161a;
-  --color-text: #e4e6ea;
-  --color-muted: #9da3ae;
-  --color-rule: #30343c;
-  --color-surface: #1d2026;
-  --color-accent: #8fadff;
-  --color-accent-hover: #b6caff;
-  --color-placeholder-bg: #4a3f12;
-  --color-focus: #8fadff;
+  --color-bg: #16274a;
+  --color-text: #e9eef7;
+  --color-muted: #a9b6cf;
+  --color-rule: #30446d;
+  --color-surface: #1e325a;
+  --color-accent: #f2c879;
+  --color-accent-hover: #ffe0a8;
+  --color-placeholder-bg: #5c4a14;
+  --color-focus: #f2c879;
 }
 
 @media (min-width: 48rem) {
