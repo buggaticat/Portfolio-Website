@@ -2,6 +2,7 @@
 import CardRow from '../components/CardRow.astro';
 import Education from '../components/home/Education.astro';
 import EvalTable from '../components/home/EvalTable.astro';
+import Facts from '../components/home/Facts.astro';
 import LabelledGroups from '../components/home/LabelledGroups.astro';
 import ModelCard from '../components/ModelCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
@@ -17,6 +18,7 @@ const recent = posts.slice(0, 3);
   <div class="intro">
     <h1>{profile.name}</h1>
     <div class="headline"><Paragraphs value={profile.headline} /></div>
+    <Facts profile={profile} />
   </div>
 
   <ModelCard label={`Model card: ${profile.name}`}>

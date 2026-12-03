@@ -3,9 +3,12 @@ headline: >-
   Mathematics and Statistics undergraduate at NUS who builds machine learning
   systems and measures them honestly: multimodal deepfake detection,
   retrieval-augmented question answering, and the data pipelines underneath.
+location: Singapore
+graduation: "2029"
+availability: "internships [TBD: dates]"
 intendedUse: >-
   ML research and research-engineering internships, or research assistant
-  work with a group at NUS. [TBD: timeframe, e.g. from May 2027]
+  work with a group at NUS.
 researchInterests:
   - Detecting AI-generated images and media
   - Evaluating retrieval-augmented LLM systems

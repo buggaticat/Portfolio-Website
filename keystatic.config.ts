@@ -41,6 +41,10 @@ export default config({
       schema: {
         name: requiredText('Name'),
         headline: requiredText('Headline (one sentence)', true),
+        // Shown under the headline as "Based in …  Graduating …  Available for …".
+        location: requiredText('Based in, e.g. Singapore'),
+        graduation: requiredText('Graduating, e.g. 2029'),
+        availability: requiredText('Available for, e.g. internships from May 2027'),
         intendedUse: requiredText('Intended use: what roles you want', true),
         researchInterests: fields.array(requiredText('Interest'), {
           label: 'Research interests',

@@ -1,4 +1,5 @@
 ---
+import Facts from '../components/home/Facts.astro';
 import LabelledGroups from '../components/home/LabelledGroups.astro';
 import Text from '../components/Text.astro';
 import Base from '../layouts/Base.astro';
@@ -16,6 +17,7 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
 <Base title="Resume" description={`Resume of ${profile.name}: education, projects, competitions and skills.`}>
   <header>
     <h1>{profile.name}</h1>
+    <Facts profile={profile} />
     <ul class="links">
       <li><a href={profile.links.github}>{printable(profile.links.github)}</a></li>
       <li><a href={profile.links.linkedin}>{printable(profile.links.linkedin)}</a></li>

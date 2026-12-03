@@ -1,0 +1,46 @@
+---
+// Where, when and whether: the facts a recruiter looks for first. Set like the front-matter
+// line of a journal article ("Received 3 May; Accepted 9 June"): italic lead-ins, roman
+// values, space instead of separator glyphs, and lines that wrap between facts.
+import type { Profile } from '../../lib/content';
+import Text from '../Text.astro';
+
+interface Props {
+  profile: Pick<Profile, 'location' | 'graduation' | 'availability'>;
+}
+
+const { location, graduation, availability } = Astro.props.profile;
+// The lead-ins match the field labels in keystatic.config.ts, so each value completes its phrase.
+const facts = [
+  { label: 'Based in', value: location },
+  { label: 'Graduating', value: graduation },
+  { label: 'Available for', value: availability },
+];
+---
+<dl>
+  {facts.map(({ label, value }) => (
+    <div>
+      <dt>{label}</dt>{' '}<dd><Text value={value} /></dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+  }
+
+  dt,
+  dd {
+    display: inline;
+    margin: 0;
+  }
+
+  dt {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+</style>
