@@ -2,6 +2,7 @@
 import CardRow from '../components/CardRow.astro';
 import Education from '../components/home/Education.astro';
 import Facts from '../components/home/Facts.astro';
+import LabelledGroups from '../components/home/LabelledGroups.astro';
 import SelectedResult from '../components/home/SelectedResult.astro';
 import ModelCard from '../components/ModelCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
@@ -13,6 +14,13 @@ import { selectResult } from '../lib/selected-result';
 const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
 const result = selectResult(profile.selectedResult, projects);
 const recent = posts.slice(0, 3);
+// Every other project, so Home shows the breadth of the work, not one result. Project titles
+// say what they are; a competition title ("Noima") does not, so it carries its event.
+const others = projects.filter((p) => p.slug !== result?.slug);
+const studies = [
+  { label: 'Coursework', items: profile.coursework },
+  { label: 'Certifications', items: profile.certifications },
+].filter((group) => group.items.length > 0);
 ---
 <Base description={profile.headline}>
   <div class="intro">
@@ -31,19 +39,28 @@ const recent = posts.slice(0, 3);
         </CardRow>
       )
     }
-    <CardRow label="Education"><Education entries={profile.education} /></CardRow>
+    {
+      others.length > 0 && (
+        <CardRow label={result ? 'More projects' : 'Projects'}>
+          <ul class="projects">
+            {others.map(({ slug, title, kind, outcome }) => (
+              <li>
+                <a href={`/projects/${slug}/`}><Text value={title} /></a>
+                {kind === 'competition' && outcome && <span class="event"><Text value={outcome} /></span>}
+              </li>
+            ))}
+          </ul>
+        </CardRow>
+      )
+    }
+    <CardRow label="Education">
+      <Education entries={profile.education} />
+      <LabelledGroups groups={studies} />
+    </CardRow>
     <CardRow label="Research interests">
       <ul>{profile.researchInterests.map((interest) => <li><Text value={interest} /></li>)}</ul>
       <p><a href={profile.links.readingList}>Papers I’m reading</a></p>
     </CardRow>
-    <CardRow label="Coursework"><p><Text value={profile.coursework.join(', ')} /></p></CardRow>
-    {
-      profile.certifications.length > 0 && (
-        <CardRow label="Certifications">
-          <p><Text value={profile.certifications.join(', ')} /></p>
-        </CardRow>
-      )
-    }
     <CardRow label="Limitations"><Paragraphs value={profile.limitations} /></CardRow>
     <CardRow label="Contact">
       <ul class="contact">
@@ -90,6 +107,25 @@ const recent = posts.slice(0, 3);
   ul {
     margin: 0;
     padding-inline-start: var(--space-5);
+  }
+
+  .projects {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .projects li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-3);
+  }
+
+  .event {
+    font-style: italic;
+    color: var(--color-muted);
   }
 
   .contact {
