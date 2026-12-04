@@ -28,6 +28,28 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Graph paper, screen only: a solid sheet down the middle, engineering grid either side.
+   All gradients, so no image request; static, so nothing to turn off for reduced motion. */
+@media screen {
+  body {
+    background:
+      linear-gradient(
+        to right,
+        transparent calc(50% - var(--sheet-half)),
+        var(--color-bg) 0 calc(50% + var(--sheet-half)),
+        transparent 0
+      ),
+      linear-gradient(var(--color-grid-major) var(--rule-width), transparent 0) center top / 100%
+      var(--grid-major),
+      linear-gradient(90deg, var(--color-grid-major) var(--rule-width), transparent 0) center top /
+      var(--grid-major) 100%,
+      linear-gradient(var(--color-grid) var(--rule-width), transparent 0) center top / 100% var(--grid-minor),
+      linear-gradient(90deg, var(--color-grid) var(--rule-width), transparent 0) center top /
+      var(--grid-minor) 100%,
+      var(--color-paper);
+  }
+}
+
 h1,
 h2,
 h3,
