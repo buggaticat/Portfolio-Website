@@ -34,7 +34,11 @@
   --space-8: 4.5rem;
 
   /* Measure */
-  --measure: 65ch; /* running text */
+  /* rem, not ch: a ch measure resolves against each element's own font size, so captions
+     wrapped early and model-card rows stopped short of their rules. 40rem is about 66
+     characters of body text and exactly fills the right column of a model card
+     (52rem - label column - gap). */
+  --measure: 40rem; /* running text */
   --measure-wide: 52rem; /* tables, model cards */
   --label-col: 10.5rem; /* left column of model-card rows */
   --gutter: 1rem;
