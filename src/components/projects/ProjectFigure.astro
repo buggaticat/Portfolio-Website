@@ -1,6 +1,7 @@
 ---
-// A project's figure. Keystatic stores it as "../../assets/projects/<file>", relative to
-// the content file, so it is matched to the imported image by file name.
+// A project's figure. Keystatic saves an upload in a folder named after the entry and stores
+// "../../assets/projects/<slug>/figure.<ext>", relative to the content file, so the image is
+// matched by its path under assets/projects/ (a bare file name would collide across projects).
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Text from '../Text.astro';
@@ -13,13 +14,13 @@ interface Props {
 }
 const { path, caption, alt } = Astro.props;
 
-const fileName = (p: string) => p.slice(p.lastIndexOf('/') + 1);
+const underProjects = (p: string) => p.slice(p.indexOf('assets/projects/') + 'assets/projects/'.length);
 // An empty or missing folder gives an empty object, so projects without figures still build.
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/projects/*.{avif,gif,jpeg,jpg,png,svg,webp}',
+  '/src/assets/projects/**/*.{avif,gif,jpeg,jpg,png,svg,webp}',
   { eager: true },
 );
-const image = Object.entries(images).find(([p]) => fileName(p) === fileName(path))?.[1].default;
+const image = Object.entries(images).find(([p]) => underProjects(p) === underProjects(path))?.[1].default;
 if (!image) throw new Error(`figure "${path}" not found in src/assets/projects`);
 ---
 <figure>
