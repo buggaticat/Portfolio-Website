@@ -43,7 +43,8 @@ Contact           GitHub · LinkedIn
 
 ### Typography and layout (the main design lever)
 
-- **One typeface: Source Serif 4** (static 400, 400 italic, 600, 700; 83 KB). It reads like a paper and sits well next to KaTeX. Tables use its tabular figures; code uses the system monospace, so nothing extra downloads. The variable optical-size font was tried first and dropped: 252 KB broke the font budget. Phase 0 prototyping was skipped at Sean's request (2026-12-02); swapping the face is a one-line token change. Per **frontend-design**, avoid the warm-cream + serif-display default: the page is white or near-black.
+- **One typeface: Source Serif 4** (static 400, 400 italic, 600, 700; 83 KB). It reads like a paper and sits well next to KaTeX. Tables use its tabular figures; code uses the system monospace, so nothing extra downloads. The variable optical-size font was tried first and dropped: 252 KB broke the font budget. Phase 0 prototyping was skipped at Sean's request (2026-12-02); swapping the face is a one-line token change. Per **frontend-design**, avoid the warm-cream + serif-display default.
+- **Background: graph paper** (Sean picked it on 2026-12-04 from three side-by-side prototypes; the others were viridis with Galton's correlation ellipses and greige with loss-landscape contours). Content sits on a solid sheet; a faint engineering grid fills the desktop margins. CSS gradients only, no image request, screen only, and phones see just the sheet. Teal accent; dark mode is green-black.
 - Body text 17–18px, line-height about 1.6, `max-width: 65ch`. Tables can break out to a wider measure.
 - The type scale lives in tokens. Mostly neutral greys plus **one** accent color, with light and dark versions.
 - Hierarchy comes from size, weight, whitespace, and rules (lines), not from cards or shadows.

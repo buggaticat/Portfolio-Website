@@ -46,58 +46,73 @@
   --label-col: 10.5rem; /* left column of model-card rows */
   --gutter: 1rem;
 
+  /* Graph paper: minor and major grid squares, and the margin of sheet around the column.
+     Below about 58rem wide the sheet covers the whole window, so phones see no grid. */
+  --grid-minor: 1rem;
+  --grid-major: 5rem;
+  --sheet-half: calc(var(--measure-wide) / 2 + var(--space-7));
+
   --rule-width: 1px;
   --bar-width: 2px; /* current-page marker in the header */
   --radius: 2px;
   --transition: 150ms ease-out;
 
-  /* Color: light */
-  --color-bg: #ffffff;
-  --color-text: #1d1f24;
-  --color-muted: #5d626d;
-  --color-rule: #dcdee3;
+  /* Color: light. "Graph paper": the content sits on a solid sheet (--color-bg) laid on
+     engineering paper (--color-paper + grid), so text never crosses a grid line. */
+  --color-paper: #f2f4ef;
+  --color-grid: #e1e6dd;
+  --color-grid-major: #d3dacf;
+  --color-bg: #fbfcf9; /* the sheet: every text colour is checked against it */
+  --color-text: #17201c;
+  --color-muted: #515d57;
+  --color-rule: #d6dcd3;
   /* Frame rules (top and bottom of a model card, table or list) carry the accent. */
   --color-rule-strong: var(--color-accent);
-  --color-surface: #f4f5f7; /* code blocks */
-  /* Correct cells of a confusion matrix. Darker than --color-surface, which at 1.09:1 on
-     white was invisible; this is about 1.3:1 against the page in both palettes. */
-  --color-cell-shade: #dce3f1;
-  --color-accent: #1f47b8;
-  --color-accent-hover: #16348a;
+  --color-surface: #edf0e9; /* code blocks */
+  /* Correct cells of a confusion matrix: visibly darker than the sheet in both palettes. */
+  --color-cell-shade: #dbe6e0;
+  --color-accent: #0b6159;
+  --color-accent-hover: #07443e;
   --color-placeholder-bg: #fff4c2; /* [TBD] text Sean still has to fill in */
-  --color-focus: #1f47b8;
+  --color-focus: #0b6159;
 
   color-scheme: light dark;
 }
 
-/* Dark: deep navy. Screen only, so printed pages always use the light palette.
-   Both dark blocks must stay identical; src/styles/tokens.test.ts checks it. */
+/* Dark: graph paper at night, green-black with a teal accent. Screen only, so printed pages
+   always use the light palette. Both dark blocks must stay identical; tokens.test.ts checks it. */
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #16274a;
-    --color-text: #e9eef7;
-    --color-muted: #a9b6cf;
-    --color-rule: #30446d;
-    --color-surface: #1e325a;
-    --color-cell-shade: #24396a;
-    --color-accent: #f2c879;
-    --color-accent-hover: #ffe0a8;
-    --color-placeholder-bg: #5c4a14;
-    --color-focus: #f2c879;
+    --color-paper: #101714;
+    --color-grid: #1a2520;
+    --color-grid-major: #23302a;
+    --color-bg: #16201c;
+    --color-text: #e2eae5;
+    --color-muted: #9aaba2;
+    --color-rule: #2e3b35;
+    --color-surface: #1f2a25;
+    --color-cell-shade: #25362f;
+    --color-accent: #6fd3b8;
+    --color-accent-hover: #a3e6d3;
+    --color-placeholder-bg: #4d4214;
+    --color-focus: #6fd3b8;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #16274a;
-  --color-text: #e9eef7;
-  --color-muted: #a9b6cf;
-  --color-rule: #30446d;
-  --color-surface: #1e325a;
-  --color-cell-shade: #24396a;
-  --color-accent: #f2c879;
-  --color-accent-hover: #ffe0a8;
-  --color-placeholder-bg: #5c4a14;
-  --color-focus: #f2c879;
+  --color-paper: #101714;
+  --color-grid: #1a2520;
+  --color-grid-major: #23302a;
+  --color-bg: #16201c;
+  --color-text: #e2eae5;
+  --color-muted: #9aaba2;
+  --color-rule: #2e3b35;
+  --color-surface: #1f2a25;
+  --color-cell-shade: #25362f;
+  --color-accent: #6fd3b8;
+  --color-accent-hover: #a3e6d3;
+  --color-placeholder-bg: #4d4214;
+  --color-focus: #6fd3b8;
 }
 
 @media (min-width: 48rem) {
