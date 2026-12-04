@@ -1,6 +1,7 @@
 // Every route PLAN.md §3 promises, discovered from content so a new project or post is
 // tested without editing this file. Content is read through src/lib/content.ts, the same
 // reader the pages use, so drafts are skipped exactly as the build skips them.
+import { TAGS } from '../../src/lib/blog.ts';
 import { getPosts, getProjects } from '../../src/lib/content.ts';
 
 /** The header link that should carry aria-current="page"; `null` when none should. */
@@ -21,6 +22,10 @@ export const htmlRoutes: HtmlRoute[] = [
   ),
   { path: '/blog/', status: 200, current: '/blog/' },
   ...postSlugs.map((slug): HtmlRoute => ({ path: `/blog/${slug}/`, status: 200, current: '/blog/' })),
+  // Every tag page is built, even with no posts, so each must render and pass axe.
+  ...Object.keys(TAGS).map(
+    (tag): HtmlRoute => ({ path: `/blog/tag/${tag}/`, status: 200, current: '/blog/' }),
+  ),
   { path: '/about/', status: 200, current: '/about/' },
   { path: '/resume/', status: 200, current: '/resume/' },
   { path: notFoundPath, status: 404, current: null },
