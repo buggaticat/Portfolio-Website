@@ -8,3 +8,5 @@
 - **Every run changes the bytes**: Chromium writes `/CreationDate` and `/ModDate`. That is why staleness is checked with the fingerprint, not by comparing PDFs. `pdftotext -layout public/sean-yong-resume.pdf -` from Git Bash shows the text.
 - **Space is tight.** On 2026-12-03, with three featured projects and two competitions, the printed page used about 940 of the 1017 px in the A4 content box (178 × 269 mm at 96 dpi). Unfeaturing a project or shortening a summary frees space; the print styles in `resume.astro` set the page at about 10 pt.
 - **`[TBD]` markers print highlighted.** That is deliberate: a PDF with a placeholder must not go out, and the highlight makes that obvious.
+- **The resume shares `Facts.astro` with Home.** Adding CGPA and scholarship to the facts line for every caller duplicated the resume's Education section and pushed it onto a second page. Home-only facts are passed in by Home (`degreeNotes`).
+- **Don't edit files while `pnpm resume:pdf <url>` runs against a dev server.** The edit reloads the page mid-print and the run fails with "Execution context was destroyed". Run it again once the files are stable.
