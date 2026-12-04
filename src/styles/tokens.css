@@ -16,6 +16,9 @@
   --step-2: 1.62rem; /* 25.9px  h2 */
   --step-3: 1.944rem; /* 31.1px  h1 */
   --step-4: 2.333rem; /* 37.3px  page title */
+  /* Lede under a page title: body size on phones, where --step-1 ran 8 lines and pushed the
+     card below the first screen; --step-1 from 48rem (below). */
+  --step-lede: var(--step-0);
 
   --leading-tight: 1.2;
   --leading-body: 1.6;
@@ -100,5 +103,6 @@
 @media (min-width: 48rem) {
   :root {
     --gutter: 2rem;
+    --step-lede: var(--step-1);
   }
 }
