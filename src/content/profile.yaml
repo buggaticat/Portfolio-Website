@@ -42,6 +42,7 @@ skills:
     items:
       - Python
       - SQL
+      - JavaScript
   - group: Machine learning
     items:
       - PyTorch
