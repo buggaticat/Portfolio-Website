@@ -36,7 +36,8 @@ const studies = [
   <div class="intro">
     <h1>{profile.name}</h1>
     <div class="headline"><Paragraphs value={profile.headline} /></div>
-    <Facts profile={profile} />
+    {/* The first education entry is the current degree. */}
+    <Facts profile={profile} degreeNotes={profile.education[0]?.notes} />
   </div>
 
   {/* Card layout, plain labels: "Model details" and "Training data" read as a gimmick for a person. */}

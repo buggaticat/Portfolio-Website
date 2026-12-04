@@ -6,17 +6,19 @@ import type { Profile } from '../../lib/content';
 import Text from '../Text.astro';
 
 interface Props {
-  profile: Pick<Profile, 'location' | 'graduation' | 'availability' | 'education'>;
+  profile: Pick<Profile, 'location' | 'graduation' | 'availability'>;
+  /** Grades and awards to show beside graduation. Home passes them; the resume has an Education section. */
+  degreeNotes?: readonly string[];
 }
 
-const { location, graduation, availability, education } = Astro.props.profile;
+const { profile, degreeNotes = [] } = Astro.props;
 // The lead-ins match the field labels in keystatic.config.ts, so each value completes its phrase.
-// The current degree's notes (grades, scholarship) name themselves, so they need no lead-in.
+// Degree notes ("CGPA 4.65 / 5.00") name themselves, so they need no lead-in.
 const facts = [
-  { label: 'Based in', value: location },
-  { label: 'Graduating', value: graduation },
-  ...(education[0]?.notes ?? []).map((value) => ({ label: '', value })),
-  { label: 'Available for', value: availability },
+  { label: 'Based in', value: profile.location },
+  { label: 'Graduating', value: profile.graduation },
+  ...degreeNotes.map((value) => ({ label: '', value })),
+  { label: 'Available for', value: profile.availability },
 ];
 ---
 <ul>
