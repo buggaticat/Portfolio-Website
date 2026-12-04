@@ -9,8 +9,14 @@ interface Props {
 ---
 {Astro.props.entries.map(({ school, degree, years, notes }) => (
   <div>
-    <p><Text value={degree} /></p>
+    <p class="degree"><Text value={degree} /></p>
     <p><Text value={school} />, <span class="num"><Text value={years} /></span></p>
     {notes.length > 0 && <p class="num"><Text value={notes.join('; ')} /></p>}
   </div>
 ))}
+
+<style>
+  .degree {
+    font-weight: var(--weight-medium);
+  }
+</style>
