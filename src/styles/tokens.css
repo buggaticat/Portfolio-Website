@@ -56,6 +56,9 @@
   /* Frame rules (top and bottom of a model card, table or list) carry the accent. */
   --color-rule-strong: var(--color-accent);
   --color-surface: #f4f5f7; /* code blocks */
+  /* Correct cells of a confusion matrix. Darker than --color-surface, which at 1.09:1 on
+     white was invisible; this is about 1.3:1 against the page in both palettes. */
+  --color-cell-shade: #dce3f1;
   --color-accent: #1f47b8;
   --color-accent-hover: #16348a;
   --color-placeholder-bg: #fff4c2; /* [TBD] text Sean still has to fill in */
@@ -73,6 +76,7 @@
     --color-muted: #a9b6cf;
     --color-rule: #30446d;
     --color-surface: #1e325a;
+    --color-cell-shade: #24396a;
     --color-accent: #f2c879;
     --color-accent-hover: #ffe0a8;
     --color-placeholder-bg: #5c4a14;
@@ -86,6 +90,7 @@
   --color-muted: #a9b6cf;
   --color-rule: #30446d;
   --color-surface: #1e325a;
+  --color-cell-shade: #24396a;
   --color-accent: #f2c879;
   --color-accent-hover: #ffe0a8;
   --color-placeholder-bg: #5c4a14;
