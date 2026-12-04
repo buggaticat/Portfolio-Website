@@ -84,9 +84,10 @@ Requirement: Sean writes and publishes posts from the website itself, with no co
 The Keystatic config is the **single source of truth** for content shapes. Astro reads content through Keystatic's reader, with types derived from the config, so no zod schemas are written by hand in parallel (Type System Discipline). Phase 1 confirms this wiring with **docs-lookup** before any code is written.
 
 ```ts
-Profile (singleton) { name; headline; intendedUse; education: {school; degree; years; gpa?}[];
+Profile (singleton) { name; headline; location; graduation; availability; lookingFor;
+                      selectedResult: {project: Project['slug']; metrics: string[]}; education: {school; degree; years; gpa?}[];
                       coursework: string[]; certifications: string[]; languages: string[];
-                      limitations: string; links: {github; linkedin} }
+                      limitations: string; links: {github; linkedin; readingList} }
 
 Project { slug; title; kind: 'project' | 'competition'; date; order; featured: boolean;
           stack: string[]; summary; intendedUse; data; method; figure?: Image;
