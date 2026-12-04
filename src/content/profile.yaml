@@ -87,14 +87,16 @@ about: |-
   the maths: probability and linear algebra first, then the question of how
   you know a model actually works. [TBD: your own origin story, two or three sentences]
 
-  Most of what I build sits where modelling meets evaluation. My deepfake
-  detector fuses vision, frequency and text features and is tested on images
-  from 20 generators it never saw in training. My retrieval-augmented QA system
-  comes with an evaluation harness for retrieval and answer quality, built on
-  the 3,045 queries of Vectara's Open RAGBench.
+  Most of what I build sits where modelling meets evaluation. My
+  [deepfake detector](/projects/deepfake-image-detector/) fuses vision,
+  frequency and text features and is tested on images from 20 generators it
+  never saw in training. My
+  [retrieval-augmented QA system](/projects/rag-scientific-pdf-qa/) comes with
+  an evaluation harness for retrieval and answer quality, built on the 3,045
+  queries of Vectara's Open RAGBench; it has not produced results yet.
 
-  I write here about papers I am reading, projects I have built, and what I
-  learn from interviews. I speak English, Mandarin, Malay and Cantonese.
+  I write here about papers I am reading and the research and engineering
+  behind my projects. I speak English, Mandarin, Malay and Cantonese.
 links:
   github: https://github.com/buggaticat
   linkedin: https://www.linkedin.com/in/sean-yong-00324b314/
