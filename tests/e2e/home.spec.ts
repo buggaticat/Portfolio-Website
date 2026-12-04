@@ -25,6 +25,14 @@ test('Home shows the caveat the profile gives for its selected result', async ({
   await expect(row(page, 'Selected result')).toContainText(squash(profile.selectedResult.note));
 });
 
+test('The facts under the headline include the current degree’s grades and awards', async ({ page }) => {
+  await page.goto('/');
+  const facts = page.locator('.intro li');
+  for (const note of profile.education[0]?.notes ?? []) {
+    await expect(facts.filter({ hasText: note })).toHaveCount(1);
+  }
+});
+
 test('Home links the paper reading list to its GitHub repo', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Papers I’m reading' })).toHaveAttribute(
