@@ -68,6 +68,10 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
   .cell-label {
     display: none;
   }
+  /* Metric names are short; keeping each on one line lets the column scan as a list. */
+  tbody th {
+    white-space: nowrap;
+  }
 
   @media (max-width: 40rem) {
     tr {

@@ -4,6 +4,7 @@ import CardRow from '../../components/CardRow.astro';
 import ModelCard from '../../components/ModelCard.astro';
 import Paragraphs from '../../components/Paragraphs.astro';
 import AblationTable from '../../components/projects/AblationTable.astro';
+import ConfusionMatrix from '../../components/projects/ConfusionMatrix.astro';
 import EvalTable from '../../components/projects/EvalTable.astro';
 import ProjectFigure from '../../components/projects/ProjectFigure.astro';
 import Text from '../../components/Text.astro';
@@ -84,13 +85,16 @@ const shortUrl = (href: string) => {
         project.evaluation.length > 0 ? (
           <CardRow label="Evaluation">
             <EvalTable rows={project.evaluation} caption={`Evaluation of ${project.title}`} />
+            {project.confusion.discriminant && <ConfusionMatrix matrix={project.confusion.value} />}
           </CardRow>
         ) : (
           // A project card always shows the row, so a missing evaluation reads as a gap rather
           // than as a card that skipped it. Competition cards are shorter and leave it out.
           project.kind === 'project' && (
             <CardRow label="Evaluation">
-              <p class="not-run">Not run yet. The planned runs are under What I’d try next.</p>
+              <p class="not-run">
+                <strong>Not run yet.</strong> The planned runs are under <a href="#next">What I’d try next</a>.
+              </p>
             </CardRow>
           )
         )
@@ -118,7 +122,7 @@ const shortUrl = (href: string) => {
       }
       {
         project.next.length > 0 && (
-          <CardRow label="What I'd try next">
+          <CardRow label="What I'd try next" id="next">
             <ul class="items">
               {project.next.map((item) => (
                 <li>
@@ -206,8 +210,11 @@ const shortUrl = (href: string) => {
   }
 
   .not-run {
-    font-style: italic;
     color: var(--color-muted);
+  }
+  .not-run strong {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
   }
 
   .items {

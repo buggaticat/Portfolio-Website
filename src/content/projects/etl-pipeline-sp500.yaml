@@ -30,6 +30,8 @@ evaluation:
     value: 503 tickers, minute bars, daily
     testSet: "Daily Airflow runs [TBD: over what period]"
     baseline: ""
+confusion:
+  discriminant: false
 limitations:
   - "[TBD: e.g. depends on Polygon rate limits; no data-quality alerting yet]"
 next:

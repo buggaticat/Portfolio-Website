@@ -2,9 +2,11 @@
 // One labelled row of a <ModelCard>: label left, content right; stacks on narrow screens.
 interface Props {
   label: string;
+  /** Fragment target, for in-page links to this row. */
+  id?: string;
 }
 ---
-<div class="row">
+<div class="row" id={Astro.props.id}>
   <dt>{Astro.props.label}</dt>
   <dd><slot /></dd>
 </div>

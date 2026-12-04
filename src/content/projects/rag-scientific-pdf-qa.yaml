@@ -40,6 +40,8 @@ method: >-
 figureAlt: ""
 figureCaption: ""
 evaluation: []
+confusion:
+  discriminant: false
 limitations:
   - >-
     No results yet. The harness and the 3,045-query golden set are in the repo,

@@ -43,14 +43,8 @@ method: >-
   FFT with no text branch, is now the repo's config, but the released
   checkpoint still uses all four branches and the image-only setting has no
   test result yet.
-figure: ../../assets/projects/deepfake-image-detector/figure.png
-figureAlt: >-
-  Confusion matrix for the 10,000 test images. Of 5,000 real images, 4,792 are
-  predicted real and 208 fake. Of 5,000 fake images, 2,926 are predicted fake
-  and 2,074 real.
-figureCaption: >-
-  Test-split confusion matrix at the default 0.5 threshold. Most errors are
-  fakes classified as real.
+figureAlt: ""
+figureCaption: ""
 evaluation:
   - metric: AUROC
     value: "0.862"
@@ -75,6 +69,18 @@ evaluation:
     value: "0.719"
     testSet: Same test split, threshold 0.5
     baseline: ""
+confusion:
+  discriminant: true
+  value:
+    negative: Real
+    positive: Fake
+    tn: 4792
+    fp: 208
+    fn: 2074
+    tp: 2926
+    caption: >-
+      Confusion matrix on the test split (n = 10,000) at the default 0.5
+      threshold. Most errors are fakes classified as real.
 ablation:
   component: CLIP text
   metric: Best validation AUROC in the hyperparameter search (n = trials)

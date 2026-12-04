@@ -23,6 +23,8 @@ method: >-
 figureAlt: ""
 figureCaption: ""
 evaluation: []
+confusion:
+  discriminant: false
 limitations: []
 next: []
 links:
