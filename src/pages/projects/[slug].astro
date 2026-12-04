@@ -113,7 +113,7 @@ const shortUrl = (href: string) => {
             <ul class="items">
               {project.limitations.map((item) => (
                 <li>
-                  <Paragraphs value={item} />
+                  <Paragraphs value={item} lead />
                 </li>
               ))}
             </ul>
@@ -126,7 +126,7 @@ const shortUrl = (href: string) => {
             <ul class="items">
               {project.next.map((item) => (
                 <li>
-                  <Paragraphs value={item} />
+                  <Paragraphs value={item} lead />
                 </li>
               ))}
             </ul>

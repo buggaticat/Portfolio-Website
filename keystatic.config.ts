@@ -134,8 +134,16 @@ export default config({
         stack: fields.array(requiredText('Tool'), { label: 'Stack', itemLabel: (p) => p.value }),
         summary: requiredText('Summary (one or two sentences)', true),
         intendedUse: requiredText('Intended use', true),
-        data: requiredText('Data', true),
-        method: requiredText('Method', true),
+        // Multiline project fields render through Paragraphs: a blank line starts a paragraph,
+        // and a block of lines that each start with "- " becomes a list.
+        data: requiredText(
+          'Data (blank line between paragraphs; lines starting with "- " make a list)',
+          true,
+        ),
+        method: requiredText(
+          'Method (blank line between paragraphs; lines starting with "- " make a list)',
+          true,
+        ),
         figure: fields.image({
           label: 'Figure (architecture diagram, ROC curve…)',
           directory: 'src/assets/projects',
@@ -176,7 +184,8 @@ export default config({
             component: fields.text({ label: 'Component ablated, e.g. CLIP text' }),
             metric: fields.text({ label: 'Metric, e.g. Best validation AUROC' }),
             note: fields.text({
-              label: 'What it shows and what it can’t (blank line between paragraphs)',
+              label:
+                'What it shows and what it can’t (blank line between paragraphs; "- " lines make a list)',
               multiline: true,
             }),
             rows: fields.array(

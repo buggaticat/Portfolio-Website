@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paragraphs, splitPlaceholders } from './placeholders';
+import { blocks, leadSentence, splitPlaceholders } from './placeholders';
 
 describe('splitPlaceholders', () => {
   it('returns plain text untouched', () => {
@@ -15,9 +15,42 @@ describe('splitPlaceholders', () => {
     ]);
   });
 });
-
-describe('paragraphs', () => {
+describe('blocks', () => {
   it('splits on blank lines and drops empties', () => {
-    expect(paragraphs('one\nline\n\n\ntwo\n')).toEqual(['one\nline', 'two']);
+    expect(blocks('one\nline\n\n\ntwo\n')).toEqual([
+      { kind: 'paragraph', text: 'one\nline' },
+      { kind: 'paragraph', text: 'two' },
+    ]);
+  });
+
+  it('reads a block of "- " lines as a list', () => {
+    expect(blocks('Splits:\n\n- Train: 49,999\n- Test: 10,000')).toEqual([
+      { kind: 'paragraph', text: 'Splits:' },
+      { kind: 'list', items: ['Train: 49,999', 'Test: 10,000'] },
+    ]);
+  });
+
+  it('keeps a paragraph that only starts with a dash', () => {
+    expect(blocks('- one\nnot an item')).toEqual([{ kind: 'paragraph', text: '- one\nnot an item' }]);
+  });
+});
+
+describe('leadSentence', () => {
+  it('splits off the first sentence', () => {
+    expect(leadSentence('No results yet. The harness exists.')).toEqual({
+      lead: 'No results yet.',
+      rest: 'The harness exists.',
+    });
+  });
+
+  it('leaves a single sentence whole', () => {
+    expect(leadSentence('Report AUROC per generator.')).toEqual({
+      lead: 'Report AUROC per generator.',
+      rest: '',
+    });
+  });
+
+  it('does not end a sentence at an abbreviation', () => {
+    expect(leadSentence('[TBD: e.g. depends on rate limits]').rest).toBe('');
   });
 });

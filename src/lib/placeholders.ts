@@ -17,10 +17,34 @@ export function splitPlaceholders(input: string): TextPart[] {
   return parts;
 }
 
-/** Splits multiline text into paragraphs on blank lines. */
-export function paragraphs(input: string): string[] {
+/** A paragraph, or a run of lines that each start with "- ", which reads as a list. */
+export type Block = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] };
+
+const LIST_ITEM = /^\s*- /;
+
+/**
+ * Splits multiline text into blocks on blank lines. A block whose every line starts with
+ * "- " becomes a list, so a content field can set out parallel facts without markup.
+ */
+export function blocks(input: string): Block[] {
   return input
     .split(/\n\s*\n/)
     .map((p) => p.trim())
-    .filter((p) => p.length > 0);
+    .filter((p) => p.length > 0)
+    .map((p): Block => {
+      const lines = p.split('\n');
+      return lines.every((line) => LIST_ITEM.test(line))
+        ? { kind: 'list', items: lines.map((line) => line.replace(LIST_ITEM, '').trim()) }
+        : { kind: 'paragraph', text: p };
+    });
+}
+
+/**
+ * The first sentence of a passage and the rest, so a list of findings can set its lead
+ * sentences as run-in heads. `rest` is empty when the passage is a single sentence.
+ * A sentence ends at ".", "?" or "!" followed by a space and a capital, so "e.g. x" stays whole.
+ */
+export function leadSentence(text: string): { lead: string; rest: string } {
+  const match = /^(.+?[.?!])\s+(?=[A-Z])/s.exec(text);
+  return match?.[1] ? { lead: match[1], rest: text.slice(match[0].length) } : { lead: text, rest: '' };
 }

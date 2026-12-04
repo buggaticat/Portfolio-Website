@@ -1,12 +1,50 @@
 ---
-// Multiline text field → <p> per blank-line-separated paragraph, placeholders highlighted.
-import { paragraphs } from '../lib/placeholders';
+// Multiline text field → <p> per blank-line-separated paragraph, or <ul> for a block of
+// "- " lines, with placeholders highlighted. `lead` sets the first sentence as a run-in head,
+// for lists of findings a reader skims.
+import { blocks, leadSentence } from '../lib/placeholders';
 import Text from './Text.astro';
 
 interface Props {
   value: string;
-  class?: string;
+  lead?: boolean;
 }
-const { value, class: className } = Astro.props;
+const { value, lead = false } = Astro.props;
+const parts = blocks(value);
 ---
-{paragraphs(value).map((p) => <p class={className}><Text value={p} /></p>)}
+{
+  parts.map((block, i) => {
+    if (block.kind === 'list') {
+      return (
+        <ul>
+          {block.items.map((item) => (
+            <li>
+              <Text value={item} />
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    if (!(lead && i === 0)) return <p><Text value={block.text} /></p>;
+    const { lead: head, rest } = leadSentence(block.text);
+    return rest ? (
+      <p>
+        <strong class="lead"><Text value={head} /></strong> <Text value={rest} />
+      </p>
+    ) : (
+      <p><Text value={block.text} /></p>
+    );
+  })
+}
+
+<style>
+  ul {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    display: grid;
+    gap: var(--space-1);
+  }
+  .lead {
+    font-weight: var(--weight-medium);
+  }
+</style>
