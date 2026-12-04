@@ -11,7 +11,7 @@ import { getPosts, getProfile, getProjects } from '../lib/content';
 import { selectResult } from '../lib/selected-result';
 
 const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
-const result = selectResult(projects);
+const result = selectResult(profile.selectedResult, projects);
 const recent = posts.slice(0, 3);
 ---
 <Base description={profile.headline}>

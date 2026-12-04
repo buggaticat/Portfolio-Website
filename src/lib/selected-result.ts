@@ -1,6 +1,7 @@
-// The one result Home sets large. It is read from content, so it follows edits made in
-// Keystatic, and only measured values qualify: a [TBD] is never shown as a result.
-import type { Project } from './content';
+// The result Home sets large. The profile names the project and metrics; the values come from
+// that project's evaluation, so a re-run edited in Keystatic updates Home too. Only measured
+// values qualify: a [TBD] is never shown as a result.
+import type { Profile, Project } from './content';
 import { splitPlaceholders } from './placeholders';
 
 type EvaluationRow = Project['evaluation'][number];
@@ -8,30 +9,31 @@ type EvaluationRow = Project['evaluation'][number];
 export type SelectedResult = {
   slug: string;
   title: string;
-  /** Every row was measured on this test set, so the block names it once. */
+  /** The test set of the first row; the others are measured on it too (see the project page). */
   testSet: string;
   rows: EvaluationRow[];
 };
 
-/** Four numbers fit one line, or two by two on a phone. More is a table, and the project page has it. */
-const maxRows = 4;
-
 const isMeasured = (value: string) => splitPlaceholders(value).every((part) => part.kind === 'text');
 
+/** "Recall" names "Recall" and "Recall (fake)", but not "Recall@5". */
+const names = (name: string, metric: string) => metric === name || metric.startsWith(`${name} `);
+
 /**
- * The first featured project, in `order`, with a measured evaluation row. That row is the
- * headline; the result is up to four measured rows on the headline's test set.
+ * The measured rows the profile names, in the profile's order. Undefined when none is measured
+ * yet, so Home shows no block rather than an empty one.
  */
 export function selectResult(
-  projects: readonly Pick<Project, 'slug' | 'title' | 'featured' | 'evaluation'>[],
+  choice: Profile['selectedResult'],
+  projects: readonly Pick<Project, 'slug' | 'title' | 'evaluation'>[],
 ): SelectedResult | undefined {
-  for (const { slug, title, featured, evaluation } of projects) {
-    if (!featured) continue;
-    const measured = evaluation.filter((row) => isMeasured(row.value));
-    const headline = measured[0];
-    if (!headline) continue;
-    const rows = measured.filter((row) => row.testSet === headline.testSet).slice(0, maxRows);
-    return { slug, title, testSet: headline.testSet, rows };
-  }
-  return undefined;
+  const project = projects.find((p) => p.slug === choice.project);
+  if (!project) throw new Error(`selected result names project "${choice.project}", which does not exist`);
+  const rows = choice.metrics.flatMap((name) => {
+    const row = project.evaluation.find((r) => names(name, r.metric) && isMeasured(r.value));
+    return row ? [row] : [];
+  });
+  const [first] = rows;
+  if (!first) return undefined;
+  return { slug: project.slug, title: project.title, testSet: first.testSet, rows };
 }

@@ -9,6 +9,11 @@ availability: "internships [TBD: dates]"
 lookingFor: >-
   ML research and research-engineering internships, or research assistant
   work with a group at NUS.
+selectedResult:
+  project: deepfake-image-detector
+  metrics:
+    - AUROC
+    - Recall
 researchInterests:
   - Detecting AI-generated images and media
   - Evaluating retrieval-augmented LLM systems
