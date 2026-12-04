@@ -1,14 +1,19 @@
 ---
 // The strongest measured result on the site, set large so it is the first number a reader
-// meets, with the test set that gives it meaning. The full table is on the project page.
+// meets, with the test set that gives it meaning and the caveat that limits it. The full table
+// is on the project page.
 import type { SelectedResult } from '../../lib/selected-result';
+import Paragraphs from '../Paragraphs.astro';
 import Text from '../Text.astro';
 
 interface Props {
   result: SelectedResult;
+  /** From the profile; empty when there is none. */
+  note: string;
 }
 
 const { slug, title, testSet, rows } = Astro.props.result;
+const { note } = Astro.props;
 ---
 <p><a href={`/projects/${slug}/`}><Text value={title} /></a></p>
 <dl>
@@ -20,6 +25,7 @@ const { slug, title, testSet, rows } = Astro.props.result;
   ))}
 </dl>
 <p class="test-set"><span>Test set</span> <Text value={testSet} /></p>
+{note && <div class="note"><Paragraphs value={note} /></div>}
 
 <style>
   /* At most two numbers (keystatic.config.ts), so one row fits even a 375px screen. */
@@ -47,7 +53,12 @@ const { slug, title, testSet, rows } = Astro.props.result;
     font-variant-numeric: lining-nums tabular-nums;
   }
 
-  .test-set {
+  .test-set,
+  .note {
     font-size: var(--step--1);
+  }
+
+  .note {
+    color: var(--color-muted);
   }
 </style>

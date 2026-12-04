@@ -17,6 +17,28 @@ export function splitPlaceholders(input: string): TextPart[] {
   return parts;
 }
 
+export type InlinePart = TextPart | { kind: 'link'; value: string; href: string };
+
+// "[text](/path/)" or "[text](https://…)". Other targets stay plain text, so a typo can't
+// become a javascript: or relative link.
+const LINK = /\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g;
+
+/** Text, placeholders and Markdown-style links, in order. Link text is shown as written. */
+export function splitInline(input: string): InlinePart[] {
+  const parts: InlinePart[] = [];
+  let last = 0;
+  for (const match of input.matchAll(LINK)) {
+    const [whole, value = '', href = ''] = match;
+    parts.push(...splitPlaceholders(input.slice(last, match.index)), { kind: 'link', value, href });
+    last = match.index + whole.length;
+  }
+  parts.push(...splitPlaceholders(input.slice(last)));
+  return parts;
+}
+
+/** True when a value has no placeholder in it, so it can stand as a result. */
+export const isMeasured = (value: string) => splitPlaceholders(value).every((part) => part.kind === 'text');
+
 /** A paragraph, or a run of lines that each start with "- ", which reads as a list. */
 export type Block = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] };
 

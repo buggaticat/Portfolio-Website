@@ -61,6 +61,13 @@ export default config({
               itemLabel: (p) => p.value,
               validation: { length: { min: 1, max: 2 } },
             }),
+            // A number set large travels without its card, so its main caveat travels with it.
+            note: fields.text({
+              label: 'Caveat (optional)',
+              description:
+                "One or two sentences on what could make the number misleading. Keep it in line with the project's Limitations. Shown in small type under the result.",
+              multiline: true,
+            }),
           },
           { label: 'Selected result on the home page' },
         ),
@@ -97,7 +104,10 @@ export default config({
           itemLabel: (p) => p.value,
         }),
         limitations: requiredText('Limitations (honest, one or two lines)', true),
-        about: requiredText('About page bio (blank line between paragraphs)', true),
+        about: requiredText(
+          'About page bio (blank line between paragraphs; [text](/projects/slug/) makes a link)',
+          true,
+        ),
         links: fields.object({
           github: fields.url({ label: 'GitHub', validation: { isRequired: true } }),
           linkedin: fields.url({ label: 'LinkedIn', validation: { isRequired: true } }),

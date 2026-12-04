@@ -96,7 +96,9 @@ ablation:
     The only branch comparison is the Optuna search, so treat it as a rough
     guide: each trial also drew its own learning rate, dropout and other
     settings, ran for 2 epochs at most, and was scored on the full validation
-    split.
+    split. Each cell is also the best of its n trials, which favours settings
+    tried more often: 0.795 is the best of 25, while four of the six cells with
+    the text branch come from a single trial.
 
     Adding the CLIP text branch never clearly helped. The single EfficientNet
     runs scored 0.757 without it and 0.758 with it, and the text runs on ViT +
