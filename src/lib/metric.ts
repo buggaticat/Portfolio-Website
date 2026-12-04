@@ -8,3 +8,13 @@ export function isNumber(value: string): boolean {
   return NUMBER.test(value.trim());
 }
 
+/**
+ * The largest number in a column of reported values, or undefined when none is a number.
+ * Blank and non-numeric cells are skipped. Larger is better for every score the site
+ * reports (AUROC, accuracy, F1); a loss column would need its own rule.
+ */
+export function best(values: readonly string[]): string | undefined {
+  const parse = (v: string) => Number.parseFloat(v.replace(/[,%]/g, '').replace('−', '-'));
+  const numbers = values.filter(isNumber);
+  return numbers.length === 0 ? undefined : numbers.reduce((a, b) => (parse(b) > parse(a) ? b : a));
+}
