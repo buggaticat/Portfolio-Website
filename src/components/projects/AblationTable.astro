@@ -1,7 +1,7 @@
 ---
-// One component's effect, ruled like EvalTable: a base setting per row, scored without and
-// with the component side by side so the difference reads across. Narrow enough for 375px
-// as three columns, so it never reflows.
+// One component's effect in the site's table style (base.css): a base setting per row, scored
+// without and with the component side by side so the difference reads across. Three columns
+// fit at 375px, so unlike EvalTable it never reflows.
 import type { Project } from '../../lib/content';
 import Text from '../Text.astro';
 
@@ -33,7 +33,7 @@ const columns = [
             const { value, runs } = row[key];
             return value ? (
               <td>
-                <span class="value">
+                <span class="metric-value">
                   <Text value={value} />
                 </span>
                 {runs !== null && <span class="runs">n = {runs}</span>}
@@ -53,46 +53,13 @@ const columns = [
 
 <style>
   table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--step--1);
-    line-height: var(--leading-tight);
     font-variant-numeric: lining-nums tabular-nums;
-    border-bottom: var(--rule-width) solid var(--color-rule-strong);
   }
-
   caption {
     text-align: left;
     font-style: italic;
     color: var(--color-muted);
     padding-block-end: var(--space-2);
-    border-bottom: var(--rule-width) solid var(--color-rule-strong);
-  }
-
-  th,
-  td {
-    padding: var(--space-2) var(--space-3);
-    text-align: left;
-    vertical-align: baseline;
-  }
-  th:first-child {
-    padding-inline-start: 0;
-  }
-  th:last-child,
-  td:last-child {
-    padding-inline-end: 0;
-  }
-
-  thead th {
-    font-weight: var(--weight-medium);
-    border-bottom: var(--rule-width) solid var(--color-rule);
-  }
-  tbody th {
-    font-weight: var(--weight-regular);
-  }
-
-  .value {
-    font-weight: var(--weight-bold);
   }
   .runs {
     margin-inline-start: var(--space-2);
@@ -104,9 +71,13 @@ const columns = [
   }
 
   @media (max-width: 40rem) {
-    th,
-    td {
-      padding-inline: var(--space-2);
+    /* Tighter gutters between columns; the outer edges keep base.css's zero padding. */
+    td,
+    thead th + th {
+      padding-inline-start: var(--space-2);
+    }
+    th:first-child {
+      padding-inline-end: var(--space-2);
     }
     /* Under the value rather than beside it, so three columns fit in 375px. */
     .runs {
