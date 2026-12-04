@@ -20,7 +20,7 @@ const { heading } = TAGS[tag];
 ---
 <Base title={heading} description={`${heading} from the blog.`}>
   <header>
-    <p><a href="/blog/">All posts</a></p>
+    <p class="up"><a href="/blog/">Blog</a></p>
     <h1>{heading}</h1>
   </header>
   <PostList posts={posts} showType={false}>
@@ -37,5 +37,9 @@ const { heading } = TAGS[tag];
   }
   h1 {
     font-size: var(--step-4);
+  }
+  /* The way up, set small above the title like a running head rather than as body text. */
+  .up {
+    font-size: var(--step--1);
   }
 </style>
