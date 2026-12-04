@@ -2,7 +2,7 @@
 // A typeset list of projects. Entries share the model card's grid: the date sits in
 // the label column, like the publications list of an academic CV.
 import type { Project } from '../../lib/content';
-import { leadSentence } from '../../lib/placeholders';
+import MetricLine from '../MetricLine.astro';
 import Paragraphs from '../Paragraphs.astro';
 import Text from '../Text.astro';
 
@@ -36,18 +36,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
           <div class="summary">
             <Paragraphs value={project.summary} />
           </div>
-          {headline && (
-            <p class="metric">
-              <Text value={headline.metric} />{' '}
-              <span class="metric-value">
-                <Text value={headline.value} />
-              </span>{' '}
-              <span class="test-set">
-                {/* The test set's first sentence names it; the card has the rest. */}
-                · <Text value={leadSentence(headline.testSet).lead} />
-              </span>
-            </p>
-          )}
+          {headline && <MetricLine row={headline} />}
           <p class="stack">
             <Text value={project.stack.join(', ')} />
           </p>
@@ -79,7 +68,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   /* Title comes first in the source so headings lead for screen readers;
      the date is pulled into the label column beside it. */
-  .entry > * {
+  .entry > :global(*) {
     grid-column: 2;
     max-width: var(--measure);
   }
@@ -114,15 +103,8 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     gap: var(--space-3);
   }
 
-  .metric,
   .stack {
     font-size: var(--step--1);
-  }
-  .metric {
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-  .test-set,
-  .stack {
     color: var(--color-muted);
   }
 
@@ -130,7 +112,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     .entry {
       grid-template-columns: minmax(0, 1fr);
     }
-    .entry > *,
+    .entry > :global(*),
     .entry > .when {
       grid-column: 1;
       grid-row: auto;

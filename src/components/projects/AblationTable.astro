@@ -3,16 +3,20 @@
 // without and with the component side by side so the difference reads across. Three columns
 // fit at 375px, so unlike EvalTable it never reflows.
 import type { Project } from '../../lib/content';
+import { best } from '../../lib/metric';
 import Text from '../Text.astro';
 
 interface Props {
   ablation: Project['ablation'];
 }
 const { component, metric, rows } = Astro.props.ablation;
-const columns = [
-  { key: 'without', heading: `Without ${component}` },
-  { key: 'with', heading: `With ${component}` },
-] as const;
+// Only each column's best score carries the accent, so the comparison the table exists for
+// stands out instead of a dozen bold numbers.
+const columns = (['without', 'with'] as const).map((key) => ({
+  key,
+  heading: `${key === 'with' ? 'With' : 'Without'} ${component}`,
+  top: best(rows.map((row) => row[key].value)),
+}));
 ---
 <table>
   <caption><Text value={metric} /></caption>
@@ -29,11 +33,11 @@ const columns = [
           <th scope="row">
             <Text value={row.base} />
           </th>
-          {columns.map(({ key }) => {
+          {columns.map(({ key, top }) => {
             const { value, runs } = row[key];
             return value ? (
               <td>
-                <span class="metric-value">
+                <span class:list={{ 'metric-value': value === top }}>
                   <Text value={value} />
                 </span>
                 {runs !== null && <span class="runs">n = {runs}</span>}
@@ -54,12 +58,6 @@ const columns = [
 <style>
   table {
     font-variant-numeric: lining-nums tabular-nums;
-  }
-  caption {
-    text-align: left;
-    font-style: italic;
-    color: var(--color-muted);
-    padding-block-end: var(--space-2);
   }
   .runs {
     margin-inline-start: var(--space-2);

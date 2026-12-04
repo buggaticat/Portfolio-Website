@@ -1,5 +1,7 @@
 // Content may contain "[TBD: …]" markers for facts Sean has not supplied yet.
-// Pages render them highlighted (mark.tbd) so they are impossible to miss.
+// Pages render them highlighted (mark.tbd) so they are impossible to miss. Also the other
+// plain-text conventions of content fields: links, `code` spans, "- " lists, run-in lead
+// sentences.
 
 export type TextPart = { kind: 'text'; value: string } | { kind: 'tbd'; value: string };
 
@@ -17,22 +19,40 @@ export function splitPlaceholders(input: string): TextPart[] {
   return parts;
 }
 
-export type InlinePart = TextPart | { kind: 'link'; value: string; href: string };
+export type InlinePart =
+  | TextPart
+  | { kind: 'code'; value: string }
+  | { kind: 'link'; value: string; href: string };
 
 // "[text](/path/)" or "[text](https://…)". Other targets stay plain text, so a typo can't
 // become a javascript: or relative link.
 const LINK = /\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g;
 
-/** Text, placeholders and Markdown-style links, in order. Link text is shown as written. */
+// `name`: an identifier or command, set in the code face so it doesn't break at its hyphens.
+const CODE = /`([^`\n]+)`/g;
+
+/** Text, placeholders and `code` spans, in order. */
+function splitCode(input: string): InlinePart[] {
+  const parts: InlinePart[] = [];
+  let last = 0;
+  for (const match of input.matchAll(CODE)) {
+    parts.push(...splitPlaceholders(input.slice(last, match.index)), { kind: 'code', value: match[1] ?? '' });
+    last = match.index + match[0].length;
+  }
+  parts.push(...splitPlaceholders(input.slice(last)));
+  return parts;
+}
+
+/** Text, placeholders, `code` spans and Markdown-style links, in order. Link text is shown as written. */
 export function splitInline(input: string): InlinePart[] {
   const parts: InlinePart[] = [];
   let last = 0;
   for (const match of input.matchAll(LINK)) {
     const [whole, value = '', href = ''] = match;
-    parts.push(...splitPlaceholders(input.slice(last, match.index)), { kind: 'link', value, href });
+    parts.push(...splitCode(input.slice(last, match.index)), { kind: 'link', value, href });
     last = match.index + whole.length;
   }
-  parts.push(...splitPlaceholders(input.slice(last)));
+  parts.push(...splitCode(input.slice(last)));
   return parts;
 }
 

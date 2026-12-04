@@ -20,7 +20,7 @@ intendedUse: >-
   Answering questions about dense scientific papers, including their tables and
   figures, with answers grounded in retrieved passages.
 data: >-
-  The arXiv subset of Vectara's Open RAGBench (vectara/open_ragbench on Hugging
+  The arXiv subset of Vectara's Open RAGBench (`vectara/open_ragbench` on Hugging
   Face), mirrored to S3. Papers are split into section-aware chunks of up to
   280 tokens; each table becomes its own chunk, and figures are captioned with
   BLIP so they can be retrieved as text. The golden set is the benchmark's
@@ -30,10 +30,10 @@ data: >-
 method: >-
   A LangGraph workflow normalises the question's language, rewrites it for
   retrieval and splits it into up to three sub-questions. Each sub-question
-  retrieves the top 5 chunks from Qdrant by dense text-embedding-3-large
+  retrieves the top 5 chunks from Qdrant by dense `text-embedding-3-large`
   similarity, assembles them into a context, generates an answer, then checks
   it with deterministic rules and a critic model; a failed check retries with
-  stricter context, up to twice. A CLI harness (python -m cli eval) reports
+  stricter context, up to twice. A CLI harness (`python -m cli eval`) reports
   latency, cost, embedding drift, index health and Ragas retrieval and
   answer-quality metrics. GitHub Actions runs the pytest tests affected by each
   push.
@@ -49,7 +49,7 @@ limitations:
     against.
   - >-
     Retrieval is dense-only as shipped. A cross-encoder reranker
-    (ms-marco-MiniLM-L-2-v2) is implemented but off by default, and the BM25
+    (`ms-marco-MiniLM-L-2-v2`) is implemented but off by default, and the BM25
     sparse model named in the retrieval config is not wired in.
   - >-
     Figures are indexed only as short BLIP captions. Those describe how a

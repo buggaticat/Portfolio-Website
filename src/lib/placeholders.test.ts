@@ -45,6 +45,32 @@ describe('splitPlaceholders', () => {
     ]);
   });
 });
+describe('splitInline: code', () => {
+  it('sets backtick spans as code and keeps placeholders', () => {
+    expect(splitInline('Embeds with `text-embedding-3-large`; reranker [TBD].')).toEqual([
+      { kind: 'text', value: 'Embeds with ' },
+      { kind: 'code', value: 'text-embedding-3-large' },
+      { kind: 'text', value: '; reranker ' },
+      { kind: 'tbd', value: '[TBD]' },
+      { kind: 'text', value: '.' },
+    ]);
+  });
+
+  it('leaves an unpaired backtick as text', () => {
+    expect(splitInline('a ` b')).toEqual([{ kind: 'text', value: 'a ` b' }]);
+  });
+
+  it('sets code beside a link and leaves link text as written', () => {
+    expect(splitInline('Run `python -m cli eval`, see [`cli`](/projects/rag/).')).toEqual([
+      { kind: 'text', value: 'Run ' },
+      { kind: 'code', value: 'python -m cli eval' },
+      { kind: 'text', value: ', see ' },
+      { kind: 'link', value: '`cli`', href: '/projects/rag/' },
+      { kind: 'text', value: '.' },
+    ]);
+  });
+});
+
 describe('blocks', () => {
   it('splits on blank lines and drops empties', () => {
     expect(blocks('one\nline\n\n\ntwo\n')).toEqual([

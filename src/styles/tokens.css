@@ -16,6 +16,9 @@
   --step-2: 1.62rem; /* 25.9px  h2 */
   --step-3: 1.944rem; /* 31.1px  h1 */
   --step-4: 2.333rem; /* 37.3px  page title */
+  /* Lede under a page title: body size on phones, where --step-1 ran 8 lines and pushed the
+     card below the first screen; --step-1 from 48rem (below). */
+  --step-lede: var(--step-0);
 
   --leading-tight: 1.2;
   --leading-body: 1.6;
@@ -34,7 +37,11 @@
   --space-8: 4.5rem;
 
   /* Measure */
-  --measure: 65ch; /* running text */
+  /* rem, not ch: a ch measure resolves against each element's own font size, so captions
+     wrapped early and model-card rows stopped short of their rules. 40rem is about 66
+     characters of body text and exactly fills the right column of a model card
+     (52rem - label column - gap). */
+  --measure: 40rem; /* running text */
   --measure-wide: 52rem; /* tables, model cards */
   --label-col: 10.5rem; /* left column of model-card rows */
   --gutter: 1rem;
@@ -52,6 +59,9 @@
   /* Frame rules (top and bottom of a model card, table or list) carry the accent. */
   --color-rule-strong: var(--color-accent);
   --color-surface: #f4f5f7; /* code blocks */
+  /* Correct cells of a confusion matrix. Darker than --color-surface, which at 1.09:1 on
+     white was invisible; this is about 1.3:1 against the page in both palettes. */
+  --color-cell-shade: #dce3f1;
   --color-accent: #1f47b8;
   --color-accent-hover: #16348a;
   --color-placeholder-bg: #fff4c2; /* [TBD] text Sean still has to fill in */
@@ -69,6 +79,7 @@
     --color-muted: #a9b6cf;
     --color-rule: #30446d;
     --color-surface: #1e325a;
+    --color-cell-shade: #24396a;
     --color-accent: #f2c879;
     --color-accent-hover: #ffe0a8;
     --color-placeholder-bg: #5c4a14;
@@ -82,6 +93,7 @@
   --color-muted: #a9b6cf;
   --color-rule: #30446d;
   --color-surface: #1e325a;
+  --color-cell-shade: #24396a;
   --color-accent: #f2c879;
   --color-accent-hover: #ffe0a8;
   --color-placeholder-bg: #5c4a14;
@@ -91,5 +103,6 @@
 @media (min-width: 48rem) {
   :root {
     --gutter: 2rem;
+    --step-lede: var(--step-1);
   }
 }

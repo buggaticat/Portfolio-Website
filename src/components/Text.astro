@@ -1,5 +1,6 @@
 ---
-// Inline text with [TBD: …] placeholders highlighted and [text](/path/) links.
+// Inline text from a content field: [TBD: …] placeholders highlighted, [text](/path/) links,
+// `backtick` spans as code.
 import { splitInline } from '../lib/placeholders';
 
 interface Props {
@@ -7,8 +8,18 @@ interface Props {
 }
 const parts = splitInline(Astro.props.value);
 ---
-{parts.map((part) => {
-  if (part.kind === 'tbd') return <mark class="tbd">{part.value}</mark>;
-  if (part.kind === 'link') return <a href={part.href}>{part.value}</a>;
-  return part.value;
-})}
+{
+  parts.map((part) => {
+    if (part.kind === 'tbd') return <mark class="tbd">{part.value}</mark>;
+    if (part.kind === 'link') return <a href={part.href}>{part.value}</a>;
+    if (part.kind === 'code') return <code>{part.value}</code>;
+    return part.value;
+  })
+}
+
+<style>
+  /* Identifiers are short; breaking one at a hyphen makes it read as two words. */
+  code {
+    white-space: nowrap;
+  }
+</style>

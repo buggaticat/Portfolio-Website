@@ -97,6 +97,12 @@ td {
 :is(th, td):last-child {
   padding-inline-end: 0;
 }
+caption {
+  text-align: left;
+  font-style: italic;
+  color: var(--color-muted);
+  padding-block-end: var(--space-2);
+}
 thead th {
   font-weight: var(--weight-medium);
   border-bottom: var(--rule-width) solid var(--color-rule);

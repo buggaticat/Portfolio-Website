@@ -145,13 +145,14 @@ export default config({
         summary: requiredText('Summary (one or two sentences)', true),
         intendedUse: requiredText('Intended use', true),
         // Multiline project fields render through Paragraphs: a blank line starts a paragraph,
-        // and a block of lines that each start with "- " becomes a list.
+        // and a block of lines that each start with "- " becomes a list. In every text field,
+        // `backticks` set an identifier or command as code.
         data: requiredText(
-          'Data (blank line between paragraphs; lines starting with "- " make a list)',
+          'Data (blank line between paragraphs; lines starting with "- " make a list; `backticks` mark code)',
           true,
         ),
         method: requiredText(
-          'Method (blank line between paragraphs; lines starting with "- " make a list)',
+          'Method (blank line between paragraphs; lines starting with "- " make a list; `backticks` mark code)',
           true,
         ),
         figure: fields.image({
