@@ -1,0 +1,30 @@
+---
+// A reported result in running text, set the same way wherever one appears outside a table:
+// "AUROC 0.862 · OpenFake test split, n = 10,000". The test set's first sentence names it;
+// the project page's evaluation table has the rest. Home's large numerals are a display,
+// not this line.
+import type { Project } from '../lib/content';
+import { isNumber } from '../lib/metric';
+import { leadSentence } from '../lib/placeholders';
+import Text from './Text.astro';
+
+interface Props {
+  row: Project['evaluation'][number];
+}
+const { row } = Astro.props;
+---
+<p class="metric">
+  <Text value={row.metric} />{' '}
+  <span class:list={{ 'metric-value': isNumber(row.value) }}><Text value={row.value} /></span>{' '}
+  <span class="test-set">· <Text value={leadSentence(row.testSet).lead} /></span>
+</p>
+
+<style>
+  .metric {
+    font-size: var(--step--1);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .test-set {
+    color: var(--color-muted);
+  }
+</style>

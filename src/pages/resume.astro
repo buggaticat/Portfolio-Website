@@ -1,6 +1,7 @@
 ---
 import Facts from '../components/home/Facts.astro';
 import LabelledGroups from '../components/home/LabelledGroups.astro';
+import MetricLine from '../components/MetricLine.astro';
 import Text from '../components/Text.astro';
 import Base from '../layouts/Base.astro';
 import { getProfile, getProjects } from '../lib/content';
@@ -51,12 +52,8 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
         <div>
           <h3><a href={`/projects/${slug}/`}><Text value={title} /></a></h3>
           <p><Text value={summary} /></p>
-          {headline && (
-            <p>
-              <span class="num"><Text value={`${headline.metric}: ${headline.value}`} /></span>{' '}
-              <span class="muted">(<Text value={headline.testSet} />)</span>
-            </p>
-          )}
+          {/* A summary that already quotes the number needs no second line saying it again. */}
+          {headline && !summary.includes(headline.value) && <MetricLine row={headline} />}
         </div>
       ))}
     </div>
@@ -151,10 +148,6 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
     justify-content: space-between;
     align-items: baseline;
     gap: 0 var(--space-4);
-  }
-
-  .muted {
-    color: var(--color-muted);
   }
 
   @media (max-width: 40rem) {

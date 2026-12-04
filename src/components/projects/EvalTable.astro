@@ -4,6 +4,7 @@
 // Below 40rem a 4-column table is too cramped, so each row reflows: metric and result
 // on one line, then test set and baseline with visible labels.
 import type { Project } from '../../lib/content';
+import { isNumber } from '../../lib/metric';
 import Text from '../Text.astro';
 
 interface Props {
@@ -32,7 +33,7 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
           <th scope="row">
             <Text value={row.metric} />
           </th>
-          <td class="result metric-value">
+          <td class:list={['result', { 'metric-value': isNumber(row.value) }]}>
             <Text value={row.value} />
           </td>
           <td>
