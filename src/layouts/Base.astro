@@ -5,19 +5,23 @@ import { getProfile } from '../lib/content';
 interface Props {
   /** Page title; the site name is appended. Omit on the home page. */
   title?: string;
-  description: string;
+  /** Meta description; defaults to the site pitch. */
+  description?: string;
 }
 
-const { title, description } = Astro.props;
 const profile = await getProfile();
-const fullTitle = title ? `${title} | ${profile.name}` : profile.name;
+const {
+  title,
+  description = `${profile.name}: ML research by an NUS Maths & Stats undergraduate. Projects are written up as model cards, and every metric names its test set.`,
+} = Astro.props;
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ML research · NUS Maths & Stats`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 
 const nav = [
+  { href: '/about/', label: 'About' },
   { href: '/projects/', label: 'Projects' },
   { href: '/blog/', label: 'Blog' },
-  { href: '/about/', label: 'About' },
   { href: '/resume/', label: 'Resume' },
 ] as const;
 const isCurrent = (href: string) => path === href || path.startsWith(href);
@@ -59,6 +63,7 @@ const buildDate = new Date().toISOString().slice(0, 10);
       <ul>
         <li><a href={profile.links.github}>GitHub</a></li>
         <li><a href={profile.links.linkedin}>LinkedIn</a></li>
+        <li><a href="https://github.com/buggaticat/Portfolio-Website">Source</a></li>
         <li><a href="/rss.xml">RSS</a></li>
       </ul>
       <p>Built <time datetime={buildDate}>{buildDate}</time></p>
