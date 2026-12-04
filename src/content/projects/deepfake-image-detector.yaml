@@ -1,6 +1,6 @@
 title: Deepfake Image Detector
 kind: project
-when: "[TBD: month] 2026"
+when: May–Sep 2026
 order: 1
 featured: true
 outcome: ""
@@ -11,41 +11,143 @@ stack:
   - EfficientNet
   - CLIP
   - BLIP
+  - Optuna
   - Streamlit
 summary: >-
-  A multimodal classifier that estimates whether an image was produced by a GAN
-  or diffusion model, combining spatial, frequency and text features.
+  A four-branch classifier that estimates whether an image is real or
+  AI-generated. On 10,000 test images whose 20 generators never appear in
+  training, it reaches 0.862 AUROC: it rarely flags real photos (208 of 5,000)
+  but misses 2,074 of 5,000 fakes.
 intendedUse: >-
   Research baseline for detecting AI-generated images across generator
   families. Not a forensic tool: a score is a probability estimate, not proof.
 data: >-
-  10,000 images from the Hugging Face OpenFake dataset, spanning multiple GAN
-  and diffusion generators. Missing prompts were recovered by conditional BLIP
-  captioning so every image has a text field. [TBD: train / validation / test
-  split sizes, and whether any generators were held out of training]
+  A sample of OpenFake (ComplexDataLab/OpenFake on Hugging Face, core subset):
+  49,999 training, 10,000 validation and 10,000 test images, each split about
+  half real and half fake. The test split is out of distribution by design.
+  None of its 20 generators (among them Midjourney 7, GPT Image 1.5, Veo 3 and
+  Sora 2) appears in training or validation, and its real images come from
+  ImageNet and DOCCI, while the training reals come from LAION and Pexels. Each
+  image also carries text: OpenFake's prompt (for fakes) or caption (for reals)
+  where it has one. The pipeline fills the gaps with BLIP captions, but the
+  committed metadata leaves them blank, so the repo does not record which text
+  the released model saw for those images.
 method: >-
-  Four branches are fused before the classifier: ViT and EfficientNet image
-  features, an FFT branch that looks for generator artifacts in the frequency
-  domain, and CLIP embeddings of the prompt. Training uses mixed precision and
-  early stopping on validation AUROC, with augmentations chosen for this
-  domain: simulated JPEG compression, spectral dropout, MixUp and ColorJitter.
-figureAlt: ""
-figureCaption: ""
+  Four branches feed one classifier head: ViT-B/16 and EfficientNet-B4 features
+  of the RGB image, a small CNN over the log-magnitude Fourier spectrum of the
+  grayscale image (to catch generator artifacts), and a CLIP text embedding of
+  the image's prompt or caption. The 3,328 features are concatenated and passed
+  to a two-layer MLP. Training uses mixed precision and keeps the checkpoint
+  with the best validation AUROC. An Optuna search over 46 trials (2 epochs at
+  most) could also switch branches off. Its best setting, ViT + EfficientNet +
+  FFT with no text branch, is now the repo's config, but the released
+  checkpoint still uses all four branches and the image-only setting has no
+  test result yet.
+figure: ../../assets/projects/deepfake-image-detector/figure.png
+figureAlt: >-
+  Confusion matrix for the 10,000 test images. Of 5,000 real images, 4,792 are
+  predicted real and 208 fake. Of 5,000 fake images, 2,926 are predicted fake
+  and 2,074 real.
+figureCaption: >-
+  Test-split confusion matrix at the default 0.5 threshold. Most errors are
+  fakes classified as real.
 evaluation:
   - metric: AUROC
-    value: "0.86"
-    testSet: "Test split, 10,000-image OpenFake subset, GAN + diffusion [TBD: confirm]"
-    baseline: "[TBD: e.g. ViT-only branch]"
+    value: "0.862"
+    testSet: >-
+      OpenFake test split, n = 10,000 (5,000 real, 5,000 fake). Its 20
+      generators and its real-image sources (ImageNet, DOCCI) are absent from
+      training and validation.
+    baseline: 0.500 (chance)
+  - metric: Accuracy
+    value: "0.772"
+    testSet: Same test split, threshold 0.5
+    baseline: 0.500 (majority class)
+  - metric: Precision (fake)
+    value: "0.934"
+    testSet: Same test split, threshold 0.5
+    baseline: ""
+  - metric: Recall (fake)
+    value: "0.585"
+    testSet: Same test split, threshold 0.5
+    baseline: ""
+  - metric: F1 (fake)
+    value: "0.719"
+    testSet: Same test split, threshold 0.5
+    baseline: ""
+ablation:
+  component: CLIP text
+  metric: Best validation AUROC in the hyperparameter search (n = trials)
+  note: >-
+    The only branch comparison is the Optuna search, so treat it as a rough
+    guide: each trial also drew its own learning rate, dropout and other
+    settings, ran for 2 epochs at most, and was scored on the full validation
+    split. Adding the CLIP text branch never clearly helped. The single
+    EfficientNet runs scored 0.757 without it and 0.758 with it, and the text
+    runs on ViT + EfficientNet + FFT and on EfficientNet + FFT were pruned after
+    one epoch. No trial used the text branch alone.
+
+
+    This cannot show a caption shortcut. In training, 46% of real images but
+    only 15% of fakes lack an original prompt, so a text branch can learn to
+    call an image real when its text is not an original prompt. In validation
+    the gap is small and reversed (38% of reals, 41% of fakes), so validation
+    scores say little about it. The test split is the opposite extreme: all
+    5,000 real images lack a prompt, against 3,241 of 5,000 fakes, so every
+    test image that keeps its original prompt is fake. The released checkpoint
+    reads this text, and how much of its 0.862 test AUROC comes from it is not
+    yet measured.
+  rows:
+    - base: ViT + EfficientNet + FFT
+      without: { value: "0.795", runs: 25 }
+      with: { value: "0.735", runs: 1 }
+    - base: ViT + EfficientNet
+      without: { value: "0.769", runs: 2 }
+      with: { value: "", runs: null }
+    - base: EfficientNet + FFT
+      without: { value: "0.764", runs: 4 }
+      with: { value: "0.731", runs: 1 }
+    - base: EfficientNet
+      without: { value: "0.757", runs: 1 }
+      with: { value: "0.758", runs: 1 }
+    - base: ViT + FFT
+      without: { value: "0.630", runs: 1 }
+      with: { value: "0.620", runs: 2 }
+    - base: ViT
+      without: { value: "", runs: null }
+      with: { value: "0.617", runs: 4 }
+    - base: FFT
+      without: { value: "", runs: null }
+      with: { value: "0.509", runs: 1 }
 limitations:
   - >-
-    [TBD: Not yet measured on generators that were absent from training, which
-    is the harder and more realistic setting.]
+    The text input may leak the label. The released model reads each image's
+    text, and in the test split every image with an original prompt is fake
+    (see Ablation). Part of the 0.862 may come from where the text came from
+    rather than from the pixels. The counts support this hypothesis; it has not
+    been measured.
   - >-
-    Robustness to real-world post-processing (resizing, repeated social-media
-    compression) is only approximated by the JPEG augmentation. [TBD: confirm]
+    At the default 0.5 threshold the model misses 2,074 of 5,000 fakes from
+    unseen generators. The threshold was not tuned and calibration has not been
+    checked.
+  - >-
+    Test results are pooled over 20 generators of very different sizes:
+    z-image-turbo alone supplies 1,425 of the 5,000 fakes. Per-generator results
+    are not reported yet.
+  - >-
+    The Streamlit app has no prompt for an uploaded image and passes the text
+    branch an empty string, so it does not run the model the way it was tested.
+    App scores may differ from the numbers above.
+  - Not tested on resized or re-compressed images, such as photos shared through social media.
 next:
-  - Report per-generator AUROC and a held-out-generator split.
-  - Check calibration so the Streamlit app's probabilities mean what they say.
+  - >-
+    Measure the text leak: re-score the test split with the text branch given
+    the same caption for every image, and train and test the image-only
+    setting (ViT + EfficientNet + FFT).
+  - Report AUROC and recall per generator.
+  - >-
+    Pick the threshold on the validation split and check calibration, so the
+    app's probabilities mean what they say.
 links:
   - kind: repo
     href: https://github.com/buggaticat/Deepfake-Image-Detection-
