@@ -1,0 +1,117 @@
+---
+// One component's effect, ruled like EvalTable: a base setting per row, scored without and
+// with the component side by side so the difference reads across. Narrow enough for 375px
+// as three columns, so it never reflows.
+import type { Project } from '../../lib/content';
+import Text from '../Text.astro';
+
+interface Props {
+  ablation: Project['ablation'];
+}
+const { component, metric, rows } = Astro.props.ablation;
+const columns = [
+  { key: 'without', heading: `Without ${component}` },
+  { key: 'with', heading: `With ${component}` },
+] as const;
+---
+<table>
+  <caption><Text value={metric} /></caption>
+  <thead>
+    <tr>
+      <th scope="col">Base setting</th>
+      {columns.map(({ heading }) => <th scope="col">{heading}</th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <Text value={row.base} />
+          </th>
+          {columns.map(({ key }) => {
+            const { value, runs } = row[key];
+            return value ? (
+              <td>
+                <span class="value">
+                  <Text value={value} />
+                </span>
+                {runs !== null && <span class="runs">n = {runs}</span>}
+              </td>
+            ) : (
+              <td class="empty">
+                <span aria-hidden="true">–</span>
+                <span class="visually-hidden">not run</span>
+              </td>
+            );
+          })}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    line-height: var(--leading-tight);
+    font-variant-numeric: lining-nums tabular-nums;
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+
+  caption {
+    text-align: left;
+    font-style: italic;
+    color: var(--color-muted);
+    padding-block-end: var(--space-2);
+    border-bottom: var(--rule-width) solid var(--color-rule-strong);
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  th:first-child {
+    padding-inline-start: 0;
+  }
+  th:last-child,
+  td:last-child {
+    padding-inline-end: 0;
+  }
+
+  thead th {
+    font-weight: var(--weight-medium);
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+  tbody th {
+    font-weight: var(--weight-regular);
+  }
+
+  .value {
+    font-weight: var(--weight-bold);
+  }
+  .runs {
+    margin-inline-start: var(--space-2);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .empty {
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 40rem) {
+    th,
+    td {
+      padding-inline: var(--space-2);
+    }
+    /* Under the value rather than beside it, so three columns fit in 375px. */
+    .runs {
+      display: block;
+      margin-inline-start: 0;
+    }
+  }
+</style>
