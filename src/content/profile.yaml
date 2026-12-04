@@ -75,10 +75,10 @@ about: |-
   you know a model actually works. [TBD: your own origin story, two or three sentences]
 
   Most of what I build sits where modelling meets evaluation. My deepfake
-  detector fuses vision, frequency and text features and is judged by AUROC on
-  images from many generators. My retrieval-augmented QA system ships with an
-  evaluation harness that reports retrieval precision and recall, faithfulness
-  and groundedness against a golden query set.
+  detector fuses vision, frequency and text features and is tested on images
+  from 20 generators it never saw in training. My retrieval-augmented QA system
+  comes with an evaluation harness for retrieval and answer quality, built on
+  the 3,045 queries of Vectara's Open RAGBench.
 
   I write here about papers I am reading, projects I have built, and what I
   learn from interviews. I speak English, Mandarin, Malay and Cantonese.

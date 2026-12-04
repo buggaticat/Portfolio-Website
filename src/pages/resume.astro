@@ -5,7 +5,9 @@ import Base from '../layouts/Base.astro';
 import { getProfile, getProjects } from '../lib/content';
 
 const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
-const featured = projects.filter((p) => p.kind === 'project' && p.featured);
+// Every project, not just the home page's featured ones: a project without results yet still
+// belongs on a resume, and its line simply has no headline metric.
+const personalProjects = projects.filter((p) => p.kind === 'project');
 const competitions = projects.filter((p) => p.kind === 'competition');
 
 /** The URL as it should read on paper: "https://www.linkedin.com/in/x/" → "linkedin.com/in/x". */
@@ -39,7 +41,7 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
   <section>
     <h2>Projects</h2>
     <div class="entries">
-      {featured.map(({ slug, title, summary, evaluation: [headline] }) => (
+      {personalProjects.map(({ slug, title, summary, evaluation: [headline] }) => (
         <div>
           <h3><a href={`/projects/${slug}/`}><Text value={title} /></a></h3>
           <p><Text value={summary} /></p>
