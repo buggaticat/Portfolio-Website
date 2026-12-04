@@ -25,7 +25,13 @@ const filters = filterTags(posts);
     </nav>
   )}
 
-  <PostList posts={posts} />
+  <PostList posts={posts}>
+    <p>First posts are on the way.</p>
+    <p>
+      They will be notes on papers I’m reading and write-ups of my projects. Until then, each{' '}
+      <a href="/projects/">project</a> is written up as a model card, with its test set, results and limitations.
+    </p>
+  </PostList>
 </Base>
 
 <style>

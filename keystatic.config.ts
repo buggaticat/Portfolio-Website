@@ -126,6 +126,33 @@ export default config({
           }),
           { label: 'Evaluation', itemLabel: (p) => `${p.fields.metric.value}: ${p.fields.value.value}` },
         ),
+        // One component's effect: each row is a base setting scored without and with it.
+        // Shown only when it has rows.
+        ablation: fields.object(
+          {
+            component: fields.text({ label: 'Component ablated, e.g. CLIP text' }),
+            metric: fields.text({ label: 'Metric, e.g. Best validation AUROC' }),
+            note: fields.text({
+              label: 'What it shows and what it can’t (blank line between paragraphs)',
+              multiline: true,
+            }),
+            rows: fields.array(
+              fields.object({
+                base: requiredText('Base setting, e.g. ViT + EfficientNet'),
+                without: fields.object({
+                  value: fields.text({ label: 'Result without (blank if not run)' }),
+                  runs: fields.integer({ label: 'Runs behind it' }),
+                }),
+                with: fields.object({
+                  value: fields.text({ label: 'Result with (blank if not run)' }),
+                  runs: fields.integer({ label: 'Runs behind it' }),
+                }),
+              }),
+              { label: 'Rows', itemLabel: (p) => p.fields.base.value },
+            ),
+          },
+          { label: 'Ablation (optional)' },
+        ),
         limitations: fields.array(requiredText('Limitation', true), {
           label: 'Limitations and failure cases',
           itemLabel: (p) => p.value,

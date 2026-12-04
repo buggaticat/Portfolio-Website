@@ -1,8 +1,8 @@
 title: RAG for Scientific PDF QA
 kind: project
-when: "[TBD: month] 2026"
+when: Aug 2026
 order: 2
-featured: true
+featured: false
 outcome: ""
 stack:
   - Python
@@ -13,45 +13,53 @@ stack:
   - AWS S3
   - GitHub Actions
 summary: >-
-  A retrieval-augmented question-answering system for scientific PDFs, with an
-  evaluation harness that measures retrieval and answer quality on every change.
+  A retrieval-augmented question-answering system for scientific papers, with
+  an offline evaluation harness built around Vectara's Open RAGBench. The
+  harness is in place; it has not produced results yet.
 intendedUse: >-
   Answering questions about dense scientific papers, including their tables and
   figures, with answers grounded in retrieved passages.
 data: >-
-  Scientific PDFs stored on S3, split with section-aware chunking; tables are
-  extracted separately and figures are embedded through their captions.
-  Evaluated against a hand-built golden query set. [TBD: number of papers and
-  number of golden queries]
+  The arXiv subset of Vectara's Open RAGBench (vectara/open_ragbench on Hugging
+  Face), mirrored to S3. Papers are split into section-aware chunks of up to
+  280 tokens; each table becomes its own chunk, and figures are captioned with
+  BLIP so they can be retrieved as text. The golden set is the benchmark's
+  3,045 queries (1,793 abstractive, 1,252 extractive), each with a reference
+  answer and the paper section that answers it. The queries point to 396
+  papers, and 1,131 of the queries draw on a table or figure as well as text.
 method: >-
-  A six-stage LangGraph workflow: query normalisation, retrieval-oriented
-  rewriting, sub-question decomposition, hybrid Qdrant retrieval with
-  cross-encoder reranking, grounded context assembly, and a critic model that
-  checks the answer against its sources. A CLI harness (python -m cli eval)
-  reports latency, cost, embedding drift, index health and answer quality; CI
-  runs unit and integration tests on every push.
+  A LangGraph workflow normalises the question's language, rewrites it for
+  retrieval and splits it into up to three sub-questions. Each sub-question
+  retrieves the top 5 chunks from Qdrant by dense text-embedding-3-large
+  similarity, assembles them into a context, generates an answer, then checks
+  it with deterministic rules and a critic model; a failed check retries with
+  stricter context, up to twice. A CLI harness (python -m cli eval) reports
+  latency, cost, embedding drift, index health and Ragas retrieval and
+  answer-quality metrics. GitHub Actions runs the pytest tests affected by each
+  push.
 figureAlt: ""
 figureCaption: ""
-evaluation:
-  - metric: Retrieval precision
-    value: "[TBD]"
-    testSet: "Golden query set [TBD: n queries]"
-    baseline: "[TBD: e.g. dense-only retrieval, no reranker]"
-  - metric: Retrieval recall
-    value: "[TBD]"
-    testSet: Golden query set
-    baseline: ""
-  - metric: Faithfulness (Ragas)
-    value: "[TBD]"
-    testSet: Golden query set
-    baseline: ""
-  - metric: Groundedness
-    value: "[TBD]"
-    testSet: Golden query set
-    baseline: ""
+evaluation: []
 limitations:
-  - "[TBD: where does it fail? e.g. questions that need numbers from figures]"
+  - >-
+    No results yet. The harness and the 3,045-query golden set are in the repo,
+    but no evaluation run is checked in, so there is no number to compare
+    against.
+  - >-
+    Retrieval is dense-only as shipped. A cross-encoder reranker
+    (ms-marco-MiniLM-L-2-v2) is implemented but off by default, and the BM25
+    sparse model named in the retrieval config is not wired in.
+  - >-
+    Figures are indexed only through short BLIP captions, which describe how a
+    figure looks rather than the values it plots; 983 of the 3,045 queries draw
+    on a figure.
 next:
+  - >-
+    Run the harness's retrieval and answer-quality report on all 3,045 queries,
+    first with the shipped dense-only retriever as the baseline and then with
+    the reranker on, and report Ragas context precision, context recall,
+    faithfulness and response groundedness for each.
+  - Wire in BM25 sparse retrieval so search is hybrid, and measure it against the same baseline.
   - Ablate each workflow stage to see which ones earn their latency.
 links:
   - kind: repo

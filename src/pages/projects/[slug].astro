@@ -3,6 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import CardRow from '../../components/CardRow.astro';
 import ModelCard from '../../components/ModelCard.astro';
 import Paragraphs from '../../components/Paragraphs.astro';
+import AblationTable from '../../components/projects/AblationTable.astro';
 import EvalTable from '../../components/projects/EvalTable.astro';
 import ProjectFigure from '../../components/projects/ProjectFigure.astro';
 import Text from '../../components/Text.astro';
@@ -80,9 +81,25 @@ const shortUrl = (href: string) => {
         }
       </CardRow>
       {
-        project.evaluation.length > 0 && (
+        project.evaluation.length > 0 ? (
           <CardRow label="Evaluation">
             <EvalTable rows={project.evaluation} caption={`Evaluation of ${project.title}`} />
+          </CardRow>
+        ) : (
+          // A project card always shows the row, so a missing evaluation reads as a gap rather
+          // than as a card that skipped it. Competition cards are shorter and leave it out.
+          project.kind === 'project' && (
+            <CardRow label="Evaluation">
+              <p class="not-run">Not run yet. The planned runs are under What I’d try next.</p>
+            </CardRow>
+          )
+        )
+      }
+      {
+        project.ablation.rows.length > 0 && (
+          <CardRow label="Ablation">
+            <AblationTable ablation={project.ablation} />
+            <Paragraphs value={project.ablation.note} />
           </CardRow>
         )
       }
@@ -186,6 +203,11 @@ const shortUrl = (href: string) => {
   .meta dd {
     margin: 0;
     font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .not-run {
+    font-style: italic;
+    color: var(--color-muted);
   }
 
   .items {
