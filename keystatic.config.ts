@@ -101,6 +101,10 @@ export default config({
         links: fields.object({
           github: fields.url({ label: 'GitHub', validation: { isRequired: true } }),
           linkedin: fields.url({ label: 'LinkedIn', validation: { isRequired: true } }),
+          readingList: fields.url({
+            label: 'Papers I’m reading (GitHub repo)',
+            validation: { isRequired: true },
+          }),
         }),
       },
     }),

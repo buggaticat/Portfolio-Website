@@ -34,7 +34,7 @@ const recent = posts.slice(0, 3);
     <CardRow label="Education"><Education entries={profile.education} /></CardRow>
     <CardRow label="Research interests">
       <ul>{profile.researchInterests.map((interest) => <li><Text value={interest} /></li>)}</ul>
-      <p><a href="/blog/tag/paper/">Papers I’m reading</a></p>
+      <p><a href={profile.links.readingList}>Papers I’m reading</a></p>
     </CardRow>
     <CardRow label="Coursework"><p><Text value={profile.coursework.join(', ')} /></p></CardRow>
     {

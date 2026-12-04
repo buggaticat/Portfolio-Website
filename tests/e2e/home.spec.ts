@@ -11,3 +11,11 @@ test('Home shows a selected result with measured values only, linked to its proj
   expect(href).toMatch(/^\/projects\/[^/]+\/$/);
   expect((await page.request.get(href ?? '')).status()).toBe(200);
 });
+
+test('Home links the paper reading list to its GitHub repo', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Papers I’m reading' })).toHaveAttribute(
+    'href',
+    'https://github.com/buggaticat/ML-Research-Papers-',
+  );
+});
