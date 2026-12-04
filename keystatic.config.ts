@@ -13,11 +13,13 @@ const requiredText = (label: string, multiline = false) =>
 const mathComponents = {
   Math: inline({
     label: 'Math (inline)',
+    description: 'A formula inside a sentence',
     schema: { tex: requiredText('LaTeX, e.g. \\hat{y}_i') },
     ContentView: ({ value }) => value.tex || 'empty formula',
   }),
   Equation: block({
     label: 'Equation (display)',
+    description: 'A formula on its own line',
     schema: { tex: requiredText('LaTeX', true) },
     ContentView: ({ value }) => value.tex || 'empty formula',
   }),
@@ -26,7 +28,10 @@ const mathComponents = {
 export default config({
   // Phase 9 switches production to { kind: 'github', repo: … } once the repo exists.
   storage: { kind: 'local' },
-  ui: { brand: { name: 'Sean Yong' } },
+  ui: {
+    brand: { name: 'Sean Yong' },
+    navigation: { Write: ['posts'], 'Site content': ['projects', 'profile'] },
+  },
 
   singletons: {
     profile: singleton({
@@ -153,18 +158,37 @@ export default config({
       path: 'src/content/posts/*',
       entryLayout: 'content',
       format: { contentField: 'body' },
-      columns: ['title', 'date'],
+      columns: ['title', 'date', 'draft'],
+      previewUrl: '/blog/{slug}',
       schema: {
-        title: fields.slug({ name: { label: 'Title' } }),
-        date: fields.date({ label: 'Date', validation: { isRequired: true } }),
-        summary: requiredText('Summary (shown in the post list)', true),
+        title: fields.slug({
+          name: { label: 'Title', validation: { length: { min: 1 } } },
+          slug: {
+            label: 'Web address',
+            description: 'Filled in from the title. The post will live at /blog/<this>.',
+          },
+        }),
+        date: fields.date({
+          label: 'Date',
+          description: 'Starts as today.',
+          defaultValue: { kind: 'today' },
+          validation: { isRequired: true },
+        }),
+        summary: fields.text({
+          label: 'Summary',
+          description: 'One or two sentences. Shown in the blog list and under the title.',
+          multiline: true,
+          validation: { length: { min: 1 } },
+        }),
         draft: fields.checkbox({
-          label: 'Draft (hidden from the site)',
+          label: 'Draft',
+          description: 'Ticked means hidden from the site. Untick it to preview the post or put it live.',
           defaultValue: true,
         }),
         tag: fields.conditional(
           fields.select({
-            label: 'Type',
+            label: 'Kind of post',
+            description: 'Paper notes asks for the paper’s details below.',
             options: [
               { label: 'Paper notes', value: 'paper' },
               { label: 'Project write-up', value: 'project' },
@@ -175,19 +199,43 @@ export default config({
           {
             paper: fields.object({
               paperTitle: requiredText('Paper title'),
-              authors: requiredText('Authors, e.g. Dosovitskiy et al.'),
-              year: fields.integer({ label: 'Year', validation: { isRequired: true } }),
-              url: fields.url({ label: 'Paper URL (arXiv…)', validation: { isRequired: true } }),
+              authors: fields.text({
+                label: 'Authors',
+                description: 'e.g. Dosovitskiy et al.',
+                validation: { length: { min: 1 } },
+              }),
+              year: fields.integer({ label: 'Year published', validation: { isRequired: true } }),
+              url: fields.url({
+                label: 'Link to the paper',
+                description: 'arXiv or the publisher’s page, starting with https://',
+                validation: { isRequired: true },
+              }),
             }),
             project: fields.empty(),
             interviews: fields.empty(),
           },
         ),
-        project: fields.relationship({ label: 'Related project (optional)', collection: 'projects' }),
+        project: fields.relationship({
+          label: 'Related project',
+          description: 'Optional. Links the post and the project to each other.',
+          collection: 'projects',
+        }),
         body: fields.mdx({
           label: 'Body',
           options: {
-            image: { directory: 'src/assets/posts', publicPath: '../../assets/posts/' },
+            // The page title is the only h1, so body headings start at h2.
+            heading: [2, 3, 4],
+            image: {
+              directory: 'src/assets/posts',
+              publicPath: '../../assets/posts/',
+              schema: {
+                alt: fields.text({
+                  label: 'Alt text',
+                  description: 'Describe the image for readers who can’t see it.',
+                }),
+                title: fields.text({ label: 'Caption on hover (optional)' }),
+              },
+            },
           },
           components: mathComponents,
         }),
