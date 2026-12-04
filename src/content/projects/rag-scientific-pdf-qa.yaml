@@ -40,6 +40,8 @@ method: >-
 figureAlt: ""
 figureCaption: ""
 evaluation: []
+confusion:
+  discriminant: false
 limitations:
   - >-
     No results yet. The harness and the 3,045-query golden set are in the repo,
@@ -50,9 +52,9 @@ limitations:
     (ms-marco-MiniLM-L-2-v2) is implemented but off by default, and the BM25
     sparse model named in the retrieval config is not wired in.
   - >-
-    Figures are indexed only through short BLIP captions, which describe how a
-    figure looks rather than the values it plots; 983 of the 3,045 queries draw
-    on a figure.
+    Figures are indexed only as short BLIP captions. Those describe how a
+    figure looks rather than the values it plots, and 983 of the 3,045 queries
+    draw on a figure.
 next:
   - >-
     Run the harness's retrieval and answer-quality report on all 3,045 queries,

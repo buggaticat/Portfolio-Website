@@ -1,0 +1,112 @@
+---
+// A binary classifier's test-set counts as a 2×2 table: true class down, predicted class across.
+// Each count carries its share of the row (recall for that class), and the correct cells are
+// shaded, so the reader sees at a glance where the errors fall.
+import type { Project } from '../../lib/content';
+import Text from '../Text.astro';
+
+interface Props {
+  matrix: Extract<Project['confusion'], { discriminant: true }>['value'];
+}
+const { negative, positive, tn, fp, fn, tp, caption } = Astro.props.matrix;
+
+const count = new Intl.NumberFormat('en-US');
+const share = new Intl.NumberFormat('en-US', {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const rows = [
+  { label: negative, cells: [tn, fp], correct: 0 },
+  { label: positive, cells: [fn, tp], correct: 1 },
+];
+---
+<table class="confusion">
+  <caption>
+  <Text value={caption} /> Shaded cells are correct; percentages are shares of each true class.
+</caption>
+  <thead>
+    <tr>
+      <th scope="col">True class</th>
+      <th scope="col">Predicted <Text value={negative.toLowerCase()} /></th>
+      <th scope="col">Predicted <Text value={positive.toLowerCase()} /></th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map(({ label, cells, correct }) => {
+        const total = cells.reduce((a, b) => a + b, 0);
+        return (
+          <tr>
+            <th scope="row">
+              <Text value={label} />
+              <span class="detail">n = {count.format(total)}</span>
+            </th>
+            {cells.map((n, i) => (
+              <td class:list={{ correct: i === correct }}>
+                <span class="count">{count.format(n)}</span>
+                <span class="detail">{share.format(total === 0 ? 0 : n / total)}</span>
+              </td>
+            ))}
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</table>
+
+<style>
+  /* Set off from the evaluation table above it, so the two frame rules don't read as one. */
+  table {
+    margin-block-start: var(--space-5);
+  }
+  caption {
+    text-align: left;
+    font-style: italic;
+    color: var(--color-muted);
+    padding-block-end: var(--space-2);
+  }
+
+  /* Matrix cells, not booktabs rows: every cell gets padding, including the edge ones that
+     base.css leaves flush. */
+  th,
+  td {
+    padding: var(--space-3);
+    vertical-align: top;
+  }
+  :is(th, td):first-child {
+    padding-inline-start: 0;
+  }
+  :is(th, td):last-child {
+    padding-inline-end: var(--space-3);
+  }
+  thead th {
+    vertical-align: bottom;
+  }
+  thead th + th,
+  td {
+    text-align: right;
+  }
+  tbody tr + tr > * {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+
+  .correct {
+    background: var(--color-surface);
+  }
+  .count {
+    display: block;
+    font-size: var(--step-1);
+    font-weight: var(--weight-medium);
+  }
+  .detail {
+    display: block;
+    color: var(--color-muted);
+  }
+  tbody th {
+    font-weight: var(--weight-medium);
+  }
+  tbody th .detail {
+    font-weight: var(--weight-regular);
+  }
+</style>

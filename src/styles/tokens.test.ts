@@ -44,6 +44,7 @@ const pairs = [
   ['--color-accent', '--color-bg', 4.5],
   ['--color-accent-hover', '--color-bg', 4.5],
   ['--color-text', '--color-surface', 4.5],
+  ['--color-muted', '--color-surface', 4.5], // shaded confusion-matrix cells
   ['--color-accent', '--color-surface', 4.5],
   ['--color-text', '--color-placeholder-bg', 4.5],
   ['--color-focus', '--color-bg', 3],

@@ -5,20 +5,20 @@ import ModelCard from '../components/ModelCard.astro';
 import Base from '../layouts/Base.astro';
 
 const routes = [
-  { href: '/', label: 'Home' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/blog/', label: 'Blog' },
+  { href: '/', label: 'Home', note: 'the model card for Sean Yong' },
+  { href: '/projects/', label: 'Projects', note: 'each with its test set, results and limitations' },
+  { href: '/blog/', label: 'Blog', note: 'paper notes and project write-ups' },
 ] as const;
 ---
 <Base title="Page not found" description="No page exists at this address.">
-  <h1>KeyError: page not found</h1>
+  <h1><code>KeyError</code>: page not found</h1>
   <ModelCard label="Error details">
     <CardRow label="Cause">
       <p>No page lives at this address. The link may have a typo, or the page has moved.</p>
     </CardRow>
     <CardRow label="Try instead">
       <ul>
-        {routes.map((r) => <li><a href={r.href}>{r.label}</a></li>)}
+        {routes.map((r) => <li><a href={r.href}>{r.label}</a> <span class="note">{r.note}</span></li>)}
       </ul>
     </CardRow>
   </ModelCard>
@@ -26,7 +26,13 @@ const routes = [
 
 <style>
   h1 {
+    font-size: var(--step-4);
     margin-block-end: var(--space-6);
+  }
+  /* The exception name in code type, as Python prints it; the message stays in the text face. */
+  h1 code {
+    font-size: 0.85em;
+    font-weight: var(--weight-regular);
   }
 
   ul {
@@ -34,6 +40,12 @@ const routes = [
     margin: 0;
     padding: 0;
     display: grid;
-    gap: var(--space-1);
+    gap: var(--space-2);
+  }
+  .note {
+    color: var(--color-muted);
+  }
+  .note::before {
+    content: "— ";
   }
 </style>

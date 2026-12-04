@@ -2,6 +2,7 @@
 // A typeset list of projects. Entries share the model card's grid: the date sits in
 // the label column, like the publications list of an academic CV.
 import type { Project } from '../../lib/content';
+import { leadSentence } from '../../lib/placeholders';
 import Paragraphs from '../Paragraphs.astro';
 import Text from '../Text.astro';
 
@@ -42,7 +43,8 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
                 <Text value={headline.value} />
               </span>{' '}
               <span class="test-set">
-                on <Text value={headline.testSet} />
+                {/* The test set's first sentence names it; the card has the rest. */}
+                · <Text value={leadSentence(headline.testSet).lead} />
               </span>
             </p>
           )}

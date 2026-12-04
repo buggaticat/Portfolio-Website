@@ -134,8 +134,16 @@ export default config({
         stack: fields.array(requiredText('Tool'), { label: 'Stack', itemLabel: (p) => p.value }),
         summary: requiredText('Summary (one or two sentences)', true),
         intendedUse: requiredText('Intended use', true),
-        data: requiredText('Data', true),
-        method: requiredText('Method', true),
+        // Multiline project fields render through Paragraphs: a blank line starts a paragraph,
+        // and a block of lines that each start with "- " becomes a list.
+        data: requiredText(
+          'Data (blank line between paragraphs; lines starting with "- " make a list)',
+          true,
+        ),
+        method: requiredText(
+          'Method (blank line between paragraphs; lines starting with "- " make a list)',
+          true,
+        ),
         figure: fields.image({
           label: 'Figure (architecture diagram, ROC curve…)',
           directory: 'src/assets/projects',
@@ -152,6 +160,23 @@ export default config({
           }),
           { label: 'Evaluation', itemLabel: (p) => `${p.fields.metric.value}: ${p.fields.value.value}` },
         ),
+        // A binary classifier's test-set counts, typeset as a table under Evaluation. A conditional
+        // rather than four optional numbers, so a half-filled matrix can't be saved.
+        confusion: fields.conditional(
+          fields.checkbox({ label: 'Has a confusion matrix (binary classifiers)', defaultValue: false }),
+          {
+            true: fields.object({
+              negative: requiredText('Negative class, e.g. Real'),
+              positive: requiredText('Positive class, e.g. Fake'),
+              tn: fields.integer({ label: 'True negatives', validation: { isRequired: true, min: 0 } }),
+              fp: fields.integer({ label: 'False positives', validation: { isRequired: true, min: 0 } }),
+              fn: fields.integer({ label: 'False negatives', validation: { isRequired: true, min: 0 } }),
+              tp: fields.integer({ label: 'True positives', validation: { isRequired: true, min: 0 } }),
+              caption: requiredText('Caption: test set and threshold', true),
+            }),
+            false: fields.empty(),
+          },
+        ),
         // One component's effect: each row is a base setting scored without and with it.
         // Shown only when it has rows.
         ablation: fields.object(
@@ -159,7 +184,8 @@ export default config({
             component: fields.text({ label: 'Component ablated, e.g. CLIP text' }),
             metric: fields.text({ label: 'Metric, e.g. Best validation AUROC' }),
             note: fields.text({
-              label: 'What it shows and what it can’t (blank line between paragraphs)',
+              label:
+                'What it shows and what it can’t (blank line between paragraphs; "- " lines make a list)',
               multiline: true,
             }),
             rows: fields.array(
