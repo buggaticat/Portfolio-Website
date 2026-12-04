@@ -24,7 +24,7 @@ const names = (name: string, metric: string) => metric === name || metric.starts
  * yet, so Home shows no block rather than an empty one.
  */
 export function selectResult(
-  choice: Profile['selectedResult'],
+  choice: Pick<Profile['selectedResult'], 'project' | 'metrics'>,
   projects: readonly Pick<Project, 'slug' | 'title' | 'evaluation'>[],
 ): SelectedResult | undefined {
   const project = projects.find((p) => p.slug === choice.project);

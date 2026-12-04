@@ -14,6 +14,10 @@ selectedResult:
   metrics:
     - AUROC
     - Recall
+  note: >-
+    May be inflated: the model also reads each image's text, and every test
+    image that keeps its original prompt is fake. How much that adds is not
+    measured yet; an image-only test is the next step.
 researchInterests:
   - Detecting AI-generated images and media
   - Evaluating retrieval-augmented LLM systems

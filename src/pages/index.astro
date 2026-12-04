@@ -35,7 +35,7 @@ const studies = [
     {
       result && (
         <CardRow label="Selected result">
-          <SelectedResult result={result} />
+          <SelectedResult result={result} note={profile.selectedResult.note} />
         </CardRow>
       )
     }

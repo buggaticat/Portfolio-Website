@@ -61,6 +61,13 @@ export default config({
               itemLabel: (p) => p.value,
               validation: { length: { min: 1, max: 2 } },
             }),
+            // A number set large travels without its card, so its main caveat travels with it.
+            note: fields.text({
+              label: 'Caveat (optional)',
+              description:
+                "One or two sentences on what could make the number misleading. Keep it in line with the project's Limitations. Shown in small type under the result.",
+              multiline: true,
+            }),
           },
           { label: 'Selected result on the home page' },
         ),
