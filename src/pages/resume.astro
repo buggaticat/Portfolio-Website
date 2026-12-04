@@ -136,6 +136,14 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
     font-size: var(--step-0);
     line-height: var(--leading-body);
   }
+  /* As on /projects: a title is a link by its colour and place, so it carries no underline
+     until hovered and doesn't outweigh the text under it. */
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+  }
 
   .entries {
     display: grid;
