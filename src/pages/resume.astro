@@ -4,6 +4,7 @@ import LabelledGroups from '../components/home/LabelledGroups.astro';
 import Text from '../components/Text.astro';
 import Base from '../layouts/Base.astro';
 import { getProfile, getProjects } from '../lib/content';
+import { resumePdfPath } from '../lib/resume-pdf';
 
 const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
 // Every project, not just the home page's featured ones: a project without results yet still
@@ -16,7 +17,10 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
 ---
 <Base title="Resume" description={`Resume of ${profile.name}: education, projects, competitions and skills.`}>
   <header>
-    <h1>{profile.name}</h1>
+    <div class="title-line">
+      <h1>{profile.name}</h1>
+      <a class="download" href={resumePdfPath} download>Download PDF</a>
+    </div>
     <Facts profile={profile} />
     <ul class="links">
       <li><a href={profile.links.github}>{printable(profile.links.github)}</a></li>
@@ -170,7 +174,8 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
     }
 
     .site-header,
-    .site-footer {
+    .site-footer,
+    .download {
       /* biome-ignore lint/complexity/noImportantStyles: must beat Base.astro's scoped `display` rules */
       display: none !important;
     }
