@@ -1,11 +1,15 @@
 ---
-// Evaluation results in the site's table style (base.css). The Baseline column appears
-// only if some row has one.
-// Below 40rem a 4-column table is too cramped, so each row reflows: metric and result
-// on one line, then test set and baseline with visible labels.
+// Evaluation results in the site's table style (base.css). The caption names the first row's
+// test set, which is the table's. Later rows that describe theirs differently ("Same test split,
+// threshold 0.5") are grouped under that description once, instead of repeating it per row.
+// The Baseline column appears only if some row has one.
+// Below 40rem each row reflows: metric and result on one line, then the baseline with a
+// visible label.
 import type { Project } from '../../lib/content';
 import { isNumber } from '../../lib/metric';
 import Text from '../Text.astro';
+
+type Row = Project['evaluation'][number];
 
 interface Props {
   rows: Project['evaluation'];
@@ -14,52 +18,64 @@ interface Props {
 }
 const { rows, caption } = Astro.props;
 const hasBaseline = rows.some((row) => row.baseline);
-const label = { testSet: 'Test set', baseline: 'Baseline' };
+const columns = hasBaseline ? 3 : 2;
+/** Runs of consecutive rows with the same test set. The first run's is the caption's. */
+const groups = rows.reduce<{ testSet: string; rows: Row[] }[]>((acc, row) => {
+  const last = acc.at(-1);
+  if (last?.testSet === row.testSet) last.rows.push(row);
+  else acc.push({ testSet: row.testSet, rows: [row] });
+  return acc;
+}, []);
 ---
 <table>
-  <caption class="visually-hidden">{caption}</caption>
+  <caption>
+    <span class="visually-hidden">{caption}.</span>
+    Test set: <Text value={groups[0]?.testSet ?? ''} />
+  </caption>
   <thead>
     <tr>
       <th scope="col">Metric</th>
       <th scope="col" class="result">Result</th>
-      <th scope="col">{label.testSet}</th>
-      {hasBaseline && <th scope="col">{label.baseline}</th>}
+      {hasBaseline && <th scope="col">Baseline</th>}
     </tr>
   </thead>
-  <tbody>
-    {
-      rows.map((row) => (
-        <tr>
-          <th scope="row">
-            <Text value={row.metric} />
-          </th>
-          <td class:list={['result', { 'metric-value': isNumber(row.value) }]}>
-            <Text value={row.value} />
-          </td>
-          <td>
-            <span class="cell-label">{label.testSet}</span>
-            <span>
-              <Text value={row.testSet} />
-            </span>
-          </td>
-          {hasBaseline &&
-            (row.baseline ? (
-              <td>
-                <span class="cell-label">{label.baseline}</span>
-                <span>
-                  <Text value={row.baseline} />
-                </span>
-              </td>
-            ) : (
-              <td class="empty">
-                <span aria-hidden="true">–</span>
-                <span class="visually-hidden">none</span>
-              </td>
-            ))}
-        </tr>
-      ))
-    }
-  </tbody>
+  {
+    groups.map((group, i) => (
+      <tbody>
+        {i > 0 && (
+          <tr class="group">
+            <th scope="rowgroup" colspan={columns}>
+              <Text value={group.testSet} />
+            </th>
+          </tr>
+        )}
+        {group.rows.map((row) => (
+          <tr>
+            <th scope="row">
+              <Text value={row.metric} />
+            </th>
+            <td class:list={['result', { 'metric-value': isNumber(row.value) }]}>
+              <Text value={row.value} />
+            </td>
+            {hasBaseline &&
+              (row.baseline ? (
+                <td>
+                  <span class="cell-label">Baseline</span>
+                  <span>
+                    <Text value={row.baseline} />
+                  </span>
+                </td>
+              ) : (
+                <td class="empty">
+                  <span aria-hidden="true">–</span>
+                  <span class="visually-hidden">none</span>
+                </td>
+              ))}
+          </tr>
+        ))}
+      </tbody>
+    ))
+  }
 </table>
 
 <style>
@@ -73,6 +89,13 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
   tbody th {
     white-space: nowrap;
   }
+  /* A subheading inside the table, set like the caption that names the first group. */
+  .group th {
+    padding-block-start: var(--space-4);
+    white-space: normal;
+    font-style: italic;
+    color: var(--color-muted);
+  }
 
   @media (max-width: 40rem) {
     tr {
@@ -81,7 +104,8 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
       gap: var(--space-1) var(--space-3);
       padding-block: var(--space-2);
     }
-    tbody tr + tr {
+    tbody tr + tr:not(.group + tr),
+    tbody + tbody {
       border-top: var(--rule-width) solid var(--color-rule);
     }
     thead tr {
@@ -109,8 +133,13 @@ const label = { testSet: 'Test set', baseline: 'Baseline' };
       color: var(--color-muted);
     }
 
-    /* Test set and Baseline carry their own labels here, and an empty baseline says
-       nothing. Last, so it beats `td:not(.result)` above at equal specificity. */
+    .group th {
+      grid-column: 1 / -1;
+      padding-block-start: 0;
+    }
+
+    /* Baseline carries its own label here, and an empty baseline says nothing. Last, so it
+       beats `td:not(.result)` above at equal specificity. */
     thead th:nth-child(n + 3),
     td.empty {
       display: none;
