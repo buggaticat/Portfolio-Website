@@ -39,9 +39,8 @@ async function editInBrowser() {
     await page.goto(`${baseUrl}/keystatic/collection/posts/item/${slug}`, { waitUntil: 'load' });
     const editor = page.locator('[contenteditable="true"]').first();
     await editor.waitFor();
-    console.log(`editor shows ${await page.locator('[data-component="Math"]').count()} Math chips`);
 
-    const summary = page.getByLabel('Summary (shown in the post list)');
+    const summary = page.getByRole('textbox', { name: /^Summary/ });
     await summary.click();
     await summary.press('Control+End');
     await summary.pressSequentially(' Edited.');
@@ -53,13 +52,13 @@ async function editInBrowser() {
       await dialog.getByRole('button', { name: 'Done' }).click();
     };
 
-    // Inline: a new chip is inserted empty; fill it through its popover's edit (pencil) button.
+    // Inline: a new chip is inserted empty ("empty formula"); fill it through its popover's edit (pencil) button.
     await editor.getByText('So 0.86 means').click();
     await page.keyboard.press('End');
     await page.keyboard.type(' Test: ');
     await insertMenu.click();
     await page.getByRole('menuitem', { name: 'Math (inline)' }).click();
-    await page.locator('[data-component="Math"]').last().click();
+    await editor.getByText('empty formula', { exact: true }).click();
     await page.getByRole('dialog').getByRole('button').first().click();
     await fillDialog(inlineTex);
 
