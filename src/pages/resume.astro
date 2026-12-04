@@ -185,9 +185,9 @@ const printable = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').repla
       font-size: 75%;
     }
 
-    /* Outranks Base.astro's scoped padding and width so the page uses the full paper width. */
+    /* Outranks Base.astro's scoped width and padding so the page uses the full paper width. */
     #main {
-      max-width: none;
+      width: 100%;
       padding: 0;
     }
 

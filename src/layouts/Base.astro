@@ -84,36 +84,44 @@ const buildDate = new Date().toISOString().slice(0, 10);
     z-index: 1;
   }
 
+  /* Width, not padding, sets the column, so every rule (header, card, footer) spans exactly
+     the content width instead of overhanging it by a gutter on each side. */
   .site-header,
   main,
   .site-footer {
-    max-width: var(--measure-wide);
+    width: min(100% - 2 * var(--gutter), var(--measure-wide));
     margin-inline: auto;
-    padding-inline: var(--gutter);
   }
 
+  /* A running head: name left, sections right, both resting on one rule. Header padding
+     is on the links, so each is a tall hit target and the current page's bar sits on the rule. */
   .site-header {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-    padding-block: var(--space-5) var(--space-4);
+    column-gap: var(--space-5);
+    padding-block-start: var(--space-4);
     border-bottom: var(--rule-width) solid var(--color-rule);
   }
 
+  .site-name,
+  nav a {
+    display: block;
+    padding-block: var(--space-3);
+    text-decoration: none;
+  }
+
   .site-name {
-    font-size: var(--step-1);
     font-weight: var(--weight-medium);
     color: var(--color-text);
-    text-decoration: none;
   }
 
   nav ul,
   .site-footer ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
+    column-gap: var(--space-5);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -121,30 +129,51 @@ const buildDate = new Date().toISOString().slice(0, 10);
 
   nav a {
     color: var(--color-muted);
-    text-decoration: none;
+    /* Transparent until current, so every link has the same height. */
+    border-bottom: var(--bar-width) solid transparent;
+    margin-bottom: calc(-1 * var(--rule-width));
   }
   nav a:hover,
   nav a[aria-current='page'] {
     color: var(--color-text);
   }
   nav a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: from-font;
-    text-underline-offset: 0.3em;
+    border-bottom-color: var(--color-accent);
+  }
+
+  /* On a short page (About, 404) the footer rests at the bottom of the window, not mid-screen. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
   }
 
   main {
+    flex-grow: 1;
     padding-block: var(--space-7);
   }
 
+  /* Colophon: quieter than the page, links in the muted ink so the accent stays on content. */
   .site-footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding-block: var(--space-5) var(--space-7);
+    column-gap: var(--space-5);
+    padding-block: var(--space-3) var(--space-7);
     border-top: var(--rule-width) solid var(--color-rule);
     font-size: var(--step--1);
     color: var(--color-muted);
+  }
+
+  .site-footer a {
+    display: block;
+    padding-block: var(--space-2);
+    color: var(--color-muted);
+    text-decoration-color: var(--color-rule);
+  }
+  .site-footer a:hover {
+    color: var(--color-text);
+    text-decoration-color: currentColor;
   }
 </style>
