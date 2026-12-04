@@ -1,10 +1,14 @@
 ---
-// Inline text with [TBD: …] placeholders highlighted.
-import { splitPlaceholders } from '../lib/placeholders';
+// Inline text with [TBD: …] placeholders highlighted and [text](/path/) links.
+import { splitInline } from '../lib/placeholders';
 
 interface Props {
   value: string;
 }
-const parts = splitPlaceholders(Astro.props.value);
+const parts = splitInline(Astro.props.value);
 ---
-{parts.map((part) => (part.kind === 'tbd' ? <mark class="tbd">{part.value}</mark> : part.value))}
+{parts.map((part) => {
+  if (part.kind === 'tbd') return <mark class="tbd">{part.value}</mark>;
+  if (part.kind === 'link') return <a href={part.href}>{part.value}</a>;
+  return part.value;
+})}

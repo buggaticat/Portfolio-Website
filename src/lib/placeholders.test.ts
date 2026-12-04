@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, isMeasured, leadSentence, splitPlaceholders } from './placeholders';
+import { blocks, isMeasured, leadSentence, splitInline, splitPlaceholders } from './placeholders';
+
+describe('splitInline', () => {
+  it('turns same-site and https links into link parts, keeping placeholders around them', () => {
+    expect(splitInline('My [detector](/projects/deepfake/) and [repo](https://github.com/x) [TBD]')).toEqual([
+      { kind: 'text', value: 'My ' },
+      { kind: 'link', value: 'detector', href: '/projects/deepfake/' },
+      { kind: 'text', value: ' and ' },
+      { kind: 'link', value: 'repo', href: 'https://github.com/x' },
+      { kind: 'text', value: ' ' },
+      { kind: 'tbd', value: '[TBD]' },
+    ]);
+  });
+
+  it('leaves other targets as plain text', () => {
+    const text = 'see [this](javascript:alert(1)) or [that](projects/x)';
+    expect(splitInline(text)).toEqual([{ kind: 'text', value: text }]);
+  });
+});
 
 describe('isMeasured', () => {
   it('accepts a value with no placeholder, numeric or not', () => {

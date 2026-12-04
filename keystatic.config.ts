@@ -104,7 +104,10 @@ export default config({
           itemLabel: (p) => p.value,
         }),
         limitations: requiredText('Limitations (honest, one or two lines)', true),
-        about: requiredText('About page bio (blank line between paragraphs)', true),
+        about: requiredText(
+          'About page bio (blank line between paragraphs; [text](/projects/slug/) makes a link)',
+          true,
+        ),
         links: fields.object({
           github: fields.url({ label: 'GitHub', validation: { isRequired: true } }),
           linkedin: fields.url({ label: 'LinkedIn', validation: { isRequired: true } }),

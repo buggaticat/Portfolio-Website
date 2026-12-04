@@ -45,7 +45,9 @@ test('More projects gives each project a one-line summary and flags projects wit
     const item = items.filter({ has: page.locator(`a[href="/projects/${project.slug}/"]`) });
     await expect(item).toContainText(squash(leadSentence(project.summary).lead));
     const measured = project.evaluation.some((r) => isMeasured(r.value));
-    await expect(item.getByText('No results yet')).toHaveCount(project.kind === 'project' && !measured ? 1 : 0);
+    await expect(item.getByText('No results yet')).toHaveCount(
+      project.kind === 'project' && !measured ? 1 : 0,
+    );
   }
 });
 
