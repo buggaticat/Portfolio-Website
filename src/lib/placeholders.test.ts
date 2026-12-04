@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, leadSentence, splitPlaceholders } from './placeholders';
+import { blocks, isMeasured, leadSentence, splitPlaceholders } from './placeholders';
+
+describe('isMeasured', () => {
+  it('accepts a value with no placeholder, numeric or not', () => {
+    expect(isMeasured('0.862')).toBe(true);
+    expect(isMeasured('503 tickers, minute bars, daily')).toBe(true);
+  });
+
+  it('rejects a value that is or contains a placeholder', () => {
+    expect(isMeasured('[TBD]')).toBe(false);
+    expect(isMeasured('0.8 [TBD: confirm]')).toBe(false);
+  });
+});
 
 describe('splitPlaceholders', () => {
   it('returns plain text untouched', () => {

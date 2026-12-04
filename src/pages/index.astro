@@ -9,14 +9,24 @@ import Paragraphs from '../components/Paragraphs.astro';
 import Text from '../components/Text.astro';
 import Base from '../layouts/Base.astro';
 import { getPosts, getProfile, getProjects } from '../lib/content';
+import { isMeasured, leadSentence } from '../lib/placeholders';
 import { selectResult } from '../lib/selected-result';
 
 const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
 const result = selectResult(profile.selectedResult, projects);
 const recent = posts.slice(0, 3);
-// Every other project, so Home shows the breadth of the work, not one result. Project titles
-// say what they are; a competition title ("Noima") does not, so it carries its event.
-const others = projects.filter((p) => p.slug !== result?.slug);
+// Every other project, so Home shows the breadth of the work, not one result: its title, the
+// first sentence of its summary, and, for a competition, its event. A project whose evaluation
+// has no measured row says so, so its line can't be read as a finished result.
+const others = projects
+  .filter((p) => p.slug !== result?.slug)
+  .map(({ slug, title, kind, outcome, summary, evaluation }) => ({
+    slug,
+    title,
+    event: kind === 'competition' ? outcome : '',
+    gist: leadSentence(summary).lead,
+    unmeasured: kind === 'project' && !evaluation.some((row) => isMeasured(row.value)),
+  }));
 const studies = [
   { label: 'Coursework', items: profile.coursework },
   { label: 'Certifications', items: profile.certifications },
@@ -43,10 +53,12 @@ const studies = [
       others.length > 0 && (
         <CardRow label={result ? 'More projects' : 'Projects'}>
           <ul class="projects">
-            {others.map(({ slug, title, kind, outcome }) => (
+            {others.map(({ slug, title, event, gist, unmeasured }) => (
               <li>
                 <a href={`/projects/${slug}/`}><Text value={title} /></a>
-                {kind === 'competition' && outcome && <span class="event"><Text value={outcome} /></span>}
+                {event && <span class="aside"><Text value={event} /></span>}
+                {unmeasured && <span class="aside">No results yet</span>}
+                <p class="gist"><Text value={gist} /></p>
               </li>
             ))}
           </ul>
@@ -111,7 +123,7 @@ const studies = [
 
   .projects {
     display: grid;
-    gap: var(--space-1);
+    gap: var(--space-3);
     padding: 0;
     list-style: none;
   }
@@ -123,8 +135,14 @@ const studies = [
     column-gap: var(--space-3);
   }
 
-  .event {
+  .aside {
     font-style: italic;
+    color: var(--color-muted);
+  }
+
+  .gist {
+    flex-basis: 100%;
+    font-size: var(--step--1);
     color: var(--color-muted);
   }
 

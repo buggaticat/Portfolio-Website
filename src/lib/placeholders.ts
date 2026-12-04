@@ -17,6 +17,9 @@ export function splitPlaceholders(input: string): TextPart[] {
   return parts;
 }
 
+/** True when a value has no placeholder in it, so it can stand as a result. */
+export const isMeasured = (value: string) => splitPlaceholders(value).every((part) => part.kind === 'text');
+
 /** A paragraph, or a run of lines that each start with "- ", which reads as a list. */
 export type Block = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] };
 

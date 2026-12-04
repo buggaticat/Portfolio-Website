@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
-import { getProfile } from '../../src/lib/content.ts';
+import { getProfile, getProjects } from '../../src/lib/content.ts';
+import { isMeasured, leadSentence } from '../../src/lib/placeholders.ts';
 
 const profile = await getProfile();
 const row = (page: Page, label: string) =>
@@ -30,6 +31,21 @@ test('The facts under the headline include the current degree’s grades and awa
   const facts = page.locator('.intro li');
   for (const note of profile.education[0]?.notes ?? []) {
     await expect(facts.filter({ hasText: note })).toHaveCount(1);
+  }
+});
+
+test('More projects gives each project a one-line summary and flags projects with no results', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const items = row(page, 'More projects').locator('li');
+  const shown = (await getProjects()).filter((p) => p.slug !== profile.selectedResult.project);
+  await expect(items).toHaveCount(shown.length);
+  for (const project of shown) {
+    const item = items.filter({ has: page.locator(`a[href="/projects/${project.slug}/"]`) });
+    await expect(item).toContainText(squash(leadSentence(project.summary).lead));
+    const measured = project.evaluation.some((r) => isMeasured(r.value));
+    await expect(item.getByText('No results yet')).toHaveCount(project.kind === 'project' && !measured ? 1 : 0);
   }
 });
 

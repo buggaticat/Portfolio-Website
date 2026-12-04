@@ -2,7 +2,7 @@
 // that project's evaluation, so a re-run edited in Keystatic updates Home too. Only measured
 // values qualify: a [TBD] is never shown as a result.
 import type { Profile, Project } from './content';
-import { splitPlaceholders } from './placeholders';
+import { isMeasured } from './placeholders';
 
 type EvaluationRow = Project['evaluation'][number];
 
@@ -13,8 +13,6 @@ export type SelectedResult = {
   testSet: string;
   rows: EvaluationRow[];
 };
-
-const isMeasured = (value: string) => splitPlaceholders(value).every((part) => part.kind === 'text');
 
 /** "Recall" names "Recall" and "Recall (fake)", but not "Recall@5". */
 const names = (name: string, metric: string) => metric === name || metric.startsWith(`${name} `);
