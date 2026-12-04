@@ -1,40 +1,49 @@
 ---
 import CardRow from '../components/CardRow.astro';
 import Education from '../components/home/Education.astro';
-import EvalTable from '../components/home/EvalTable.astro';
-import LabelledGroups from '../components/home/LabelledGroups.astro';
+import Facts from '../components/home/Facts.astro';
+import SelectedResult from '../components/home/SelectedResult.astro';
 import ModelCard from '../components/ModelCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import Text from '../components/Text.astro';
 import Base from '../layouts/Base.astro';
 import { getPosts, getProfile, getProjects } from '../lib/content';
+import { selectResult } from '../lib/selected-result';
 
 const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
-const featured = projects.filter((p) => p.featured);
+const result = selectResult(profile.selectedResult, projects);
 const recent = posts.slice(0, 3);
 ---
 <Base description={profile.headline}>
   <div class="intro">
     <h1>{profile.name}</h1>
     <div class="headline"><Paragraphs value={profile.headline} /></div>
+    <Facts profile={profile} />
   </div>
 
-  <ModelCard label={`Model card: ${profile.name}`}>
-    <CardRow label="Model details"><Education entries={profile.education} /></CardRow>
-    <CardRow label="Intended use"><Paragraphs value={profile.intendedUse} /></CardRow>
+  {/* Card layout, plain labels: "Model details" and "Training data" read as a gimmick for a person. */}
+  <ModelCard label={`Profile: ${profile.name}`}>
+    <CardRow label="Looking for"><Paragraphs value={profile.lookingFor} /></CardRow>
+    {
+      result && (
+        <CardRow label="Selected result">
+          <SelectedResult result={result} />
+        </CardRow>
+      )
+    }
+    <CardRow label="Education"><Education entries={profile.education} /></CardRow>
     <CardRow label="Research interests">
       <ul>{profile.researchInterests.map((interest) => <li><Text value={interest} /></li>)}</ul>
+      <p><a href={profile.links.readingList}>Papers I’m reading</a></p>
     </CardRow>
-    <CardRow label="Training data">
-      <LabelledGroups
-        groups={[
-          { label: 'Coursework', items: profile.coursework },
-          { label: 'Certifications', items: profile.certifications },
-        ]}
-      />
-      <p><a href="/blog/tag/paper/">Papers I’m reading</a></p>
-    </CardRow>
-    <CardRow label="Evaluation"><EvalTable projects={featured} /></CardRow>
+    <CardRow label="Coursework"><p><Text value={profile.coursework.join(', ')} /></p></CardRow>
+    {
+      profile.certifications.length > 0 && (
+        <CardRow label="Certifications">
+          <p><Text value={profile.certifications.join(', ')} /></p>
+        </CardRow>
+      )
+    }
     <CardRow label="Limitations"><Paragraphs value={profile.limitations} /></CardRow>
     <CardRow label="Contact">
       <ul class="contact">

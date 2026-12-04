@@ -59,7 +59,7 @@ Contact           GitHub · LinkedIn
 /blog/tag/[tag]      paper | project | interviews  (static pages, no JS)
 /blog/[slug]         post (MDX: KaTeX, code, images)
 /about               bio, education, coursework, skills, languages
-/resume              print-ready resume (web version, no phone/email)
+/resume              print-ready resume (no phone/email) + PDF download (public/sean-yong-resume.pdf)
 /rss.xml             blog feed
 /keystatic           editor (login required; GitHub accounts with repo access only)
 404                  KeyError: page not found
@@ -84,9 +84,10 @@ Requirement: Sean writes and publishes posts from the website itself, with no co
 The Keystatic config is the **single source of truth** for content shapes. Astro reads content through Keystatic's reader, with types derived from the config, so no zod schemas are written by hand in parallel (Type System Discipline). Phase 1 confirms this wiring with **docs-lookup** before any code is written.
 
 ```ts
-Profile (singleton) { name; headline; intendedUse; education: {school; degree; years; gpa?}[];
+Profile (singleton) { name; headline; location; graduation; availability; lookingFor;
+                      selectedResult: {project: Project['slug']; metrics: string[]}; education: {school; degree; years; gpa?}[];
                       coursework: string[]; certifications: string[]; languages: string[];
-                      limitations: string; links: {github; linkedin} }
+                      limitations: string; links: {github; linkedin; readingList} }
 
 Project { slug; title; kind: 'project' | 'competition'; date; order; featured: boolean;
           stack: string[]; summary; intendedUse; data; method; figure?: Image;
@@ -166,4 +167,4 @@ Build-time invariants (the build fails, with a test proving each one):
 - **Missing numbers.** The RAG project has eval metrics on the resume but no values. A model card with "[TBD]" contradicts the concept, so every featured project needs real numbers before launch.
 - **Repos linked from the site.** Four repos have no README, and the GitHub bio reads "idk how to code pls help me :(". Visitors will click through, so fix these before launch (INTAKE.md §H).
 - **Keystatic maths** is unverified (§4). Phase 2 tests it before anything depends on it.
-- **The resume PDF** contains your phone number and email, which conflicts with the contact decision. The `/resume` page leaves them out. Whether to offer a PDF download is asked in INTAKE.md §F.
+- **The resume PDF.** Sean's own PDF has his phone number and email, which conflicts with the contact decision. The site's PDF is printed from `/resume` instead (`pnpm resume:pdf`, committed; CI fails if it is stale or shows contact details). See [notes/resume-pdf.md](notes/resume-pdf.md).

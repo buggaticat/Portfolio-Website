@@ -1,0 +1,53 @@
+---
+// The strongest measured result on the site, set large so it is the first number a reader
+// meets, with the test set that gives it meaning. The full table is on the project page.
+import type { SelectedResult } from '../../lib/selected-result';
+import Text from '../Text.astro';
+
+interface Props {
+  result: SelectedResult;
+}
+
+const { slug, title, testSet, rows } = Astro.props.result;
+---
+<p><a href={`/projects/${slug}/`}><Text value={title} /></a></p>
+<dl>
+  {rows.map(({ metric, value }) => (
+    <div>
+      <dt><Text value={metric} /></dt>
+      <dd class="metric-value"><Text value={value} /></dd>
+    </div>
+  ))}
+</dl>
+<p class="test-set"><span>Test set</span> <Text value={testSet} /></p>
+
+<style>
+  /* At most two numbers (keystatic.config.ts), so one row fits even a 375px screen. */
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-7);
+    margin: 0;
+  }
+
+  dt,
+  .test-set span {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+
+  dt {
+    font-size: var(--step--1);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step-3);
+    line-height: var(--leading-tight);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .test-set {
+    font-size: var(--step--1);
+  }
+</style>

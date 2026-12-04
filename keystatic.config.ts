@@ -35,13 +35,35 @@ export default config({
 
   singletons: {
     profile: singleton({
-      label: 'Profile (home model card)',
+      label: 'Profile (home page)',
       path: 'src/content/profile',
       format: { data: 'yaml' },
       schema: {
         name: requiredText('Name'),
         headline: requiredText('Headline (one sentence)', true),
-        intendedUse: requiredText('Intended use: what roles you want', true),
+        // Shown under the headline as "Based in …  Graduating …  Available for …".
+        location: requiredText('Based in, e.g. Singapore'),
+        graduation: requiredText('Graduating, e.g. 2029'),
+        availability: requiredText('Available for, e.g. internships from May 2027'),
+        lookingFor: requiredText('Looking for: the roles you want', true),
+        // Home sets these numbers large. Values come from the project, so a re-run updates Home too.
+        selectedResult: fields.object(
+          {
+            project: fields.relationship({
+              label: 'Project',
+              collection: 'projects',
+              validation: { isRequired: true },
+            }),
+            metrics: fields.array(requiredText('Metric, e.g. AUROC'), {
+              label: 'Metrics to show (one or two)',
+              description:
+                "Named as in the project's evaluation; the start of the name is enough (Recall matches Recall (fake)). Rows that are not measured yet are left out.",
+              itemLabel: (p) => p.value,
+              validation: { length: { min: 1, max: 2 } },
+            }),
+          },
+          { label: 'Selected result on the home page' },
+        ),
         researchInterests: fields.array(requiredText('Interest'), {
           label: 'Research interests',
           itemLabel: (p) => p.value,
@@ -79,6 +101,10 @@ export default config({
         links: fields.object({
           github: fields.url({ label: 'GitHub', validation: { isRequired: true } }),
           linkedin: fields.url({ label: 'LinkedIn', validation: { isRequired: true } }),
+          readingList: fields.url({
+            label: 'Papers I’m reading (GitHub repo)',
+            validation: { isRequired: true },
+          }),
         }),
       },
     }),

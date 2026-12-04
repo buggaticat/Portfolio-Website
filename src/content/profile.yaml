@@ -3,9 +3,17 @@ headline: >-
   Mathematics and Statistics undergraduate at NUS who builds machine learning
   systems and measures them honestly: multimodal deepfake detection,
   retrieval-augmented question answering, and the data pipelines underneath.
-intendedUse: >-
+location: Singapore
+graduation: "2029"
+availability: "internships [TBD: dates]"
+lookingFor: >-
   ML research and research-engineering internships, or research assistant
-  work with a group at NUS. [TBD: timeframe, e.g. from May 2027]
+  work with a group at NUS.
+selectedResult:
+  project: deepfake-image-detector
+  metrics:
+    - AUROC
+    - Recall
 researchInterests:
   - Detecting AI-generated images and media
   - Evaluating retrieval-augmented LLM systems
@@ -85,3 +93,4 @@ about: |-
 links:
   github: https://github.com/buggaticat
   linkedin: https://www.linkedin.com/in/sean-yong-00324b314/
+  readingList: https://github.com/buggaticat/ML-Research-Papers-

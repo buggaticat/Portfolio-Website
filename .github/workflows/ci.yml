@@ -51,6 +51,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # The resume PDF is committed (Vercel's build has no Chromium). This fails if /resume/
+      # changed since it was printed, or if it prints past one page or shows contact details.
+      - run: pnpm resume:pdf --check
       # playwright.config.ts starts `astro dev` itself (the Vercel adapter has no preview server).
       - run: pnpm exec playwright test
       - if: failure()
